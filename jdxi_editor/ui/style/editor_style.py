@@ -63,6 +63,43 @@ CHASSIS_MARKER = "/* chassis lettering */"
 #: widget stylesheet during the walk in ``_restyle_application``.
 PANEL_MARKER = "/* panel lettering */"
 
+#: Set on a faceplate label, holding the style it was given. The legend
+#: styles name their colour themselves -- and name more than one red
+#: (``FONT_RED`` for most, ``METALLIC_RED`` for the part names) -- so the ink
+#: is overridden rather than substituted, and the style as given is kept here
+#: so a change of skin can letter it again.
+PANEL_BASE = "jdxiPanelBase"
+
+
+def in_panel_ink(base: str) -> str:
+    """
+    *base*, lettered in the active skin's panel ink.
+
+    The colour is appended rather than replaced: these styles are plain
+    declaration blocks, so the last ``color`` wins, whichever the style named.
+
+    :param base: str the style as written
+    :return: str
+    """
+    from jdxi_editor.ui.style.rack_skin import active_skin
+
+    ink = getattr(active_skin(), "panel_text", None)
+    if not ink:
+        return base  # the skin letters nothing of its own: leave the style be
+    return f"{base}\n            color: {ink};"
+
+
+def panel_ink(widget, base: str) -> None:
+    """
+    Letter *widget* with *base* in the active skin's ink, and remember how.
+
+    :param widget: QWidget a label on the faceplate
+    :param base: str the style it would otherwise have been given
+    :return: None
+    """
+    widget.setProperty(PANEL_BASE, base)
+    widget.setStyleSheet(in_panel_ink(base))
+
 
 def panel_rules() -> str:
     """
@@ -80,9 +117,10 @@ def panel_rules() -> str:
 
     :return: str stylesheet rules, led by :data:`PANEL_MARKER`
     """
+    from jdxi_editor.ui.style.jdxi import JDXiUIStyle
     from jdxi_editor.ui.style.rack_skin import active_skin
 
-    ink = getattr(active_skin(), "panel_text", "#d51e35")
+    ink = getattr(active_skin(), "panel_text", None) or JDXiUIStyle.FONT_RED
     return f"""{PANEL_MARKER}
         QMainWindow, QWidget, QMenuBar {{
             background-color: transparent;

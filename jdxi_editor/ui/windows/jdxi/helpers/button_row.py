@@ -3,6 +3,7 @@ from typing import Union
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QVBoxLayout
 
 from jdxi_editor.core.jdxi import JDXi
+from jdxi_editor.ui.style.editor_style import panel_ink
 from jdxi_editor.ui.widgets.label_click import make_label_clickable
 from picoui.specs.widgets import ButtonSpec
 
@@ -49,7 +50,7 @@ def create_button_row(
     if text == "Analog Synth":
         label.setStyleSheet(JDXi.UI.Style.LABEL_ANALOG_SYNTH_PART)
     else:
-        label.setStyleSheet(JDXi.UI.Style.LABEL_SYNTH_PART)
+        panel_ink(label, JDXi.UI.Style.LABEL_SYNTH_PART)
     row.addWidget(label)
 
     # Add spacer to push button to right

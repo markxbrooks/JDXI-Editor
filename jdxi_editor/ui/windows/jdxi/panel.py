@@ -14,6 +14,7 @@ from PySide6.QtUiTools import QUiLoader
 from PySide6.QtWidgets import QGridLayout, QLabel, QWidget
 
 from jdxi_editor.core.jdxi import JDXi
+from jdxi_editor.ui.style.editor_style import panel_rules
 from jdxi_editor.core.synth.type import JDXiSynth
 from jdxi_editor.ui.image.instrument import draw_instrument_pixmap
 from jdxi_editor.ui.windows.jdxi.containers import (
@@ -77,6 +78,8 @@ class InstrumentFaceplate(QWidget):
     def __init__(self, form: QWidget):
         super().__init__()
         self.setObjectName("instrument_faceplate")
+        # The legends inside take the skin's ink unless they letter themselves
+        self.setStyleSheet(panel_rules())
         dimensions = JDXi.UI.Dimensions.INSTRUMENT
         self._panel_height = dimensions.PANEL_HEIGHT
         self.setFixedHeight(self._panel_height)

@@ -246,12 +246,15 @@ class JDXiSkin(Skin):
     #: The MIDI player's lanes
     lanes = PLAIN_LANES
     #: The legends printed on the faceplate: the part names, OCTAVE, the
-    #: slider names. The JD-Xi silkscreens them in its red, which is why that
-    #: is the default and every skin looks as it did. It is deliberately not
-    #: :attr:`foreground`, which letters the editors: those are a different
-    #: surface, and a faceplate may print its legends in a colour that would
-    #: be unreadable on a panel of controls.
-    panel_text = "#d51e35"
+    #: slider names. None leaves each legend the colour its own style names,
+    #: which is how the JD-Xi skins look and why they are untouched -- the
+    #: part names are a deeper red than the rest, and that survives. A skin
+    #: that sets this letters the whole faceplate in it.
+    #:
+    #: It is deliberately not :attr:`foreground`, which letters the editors:
+    #: those are a different surface, and a faceplate may print its legends
+    #: in a colour that would be unreadable on a panel of controls.
+    panel_text: Optional[str] = None
 
 #: The JDXV's lit chamfer, from the top edge down
 JDXV_CHAMFER = GradientColorStops(
@@ -1584,8 +1587,10 @@ def _restyle_application(_skin: Optional[JDXiSkin] = None) -> None:
 
     from jdxi_editor.ui.style.editor_style import (
         CHASSIS_MARKER,
+        PANEL_BASE,
         PANEL_MARKER,
         chassis_rules,
+        in_panel_ink,
         panel_rules,
     )
     from jdxi_editor.ui.style.jdxi import JDXiUIStyle
@@ -1645,7 +1650,12 @@ def _restyle_application(_skin: Optional[JDXiSkin] = None) -> None:
                 elif isinstance(widget, RackPanel) and widget._pinned_skin is None:
                     widget.refresh_skin()
                 sheet = widget.styleSheet()
-                if sheet == previous_cap:
+                base = widget.property(PANEL_BASE)
+                if base:
+                    # A faceplate legend that letters itself: give it the
+                    # same style again, in the new skin's ink
+                    widget.setStyleSheet(in_panel_ink(base))
+                elif sheet == previous_cap:
                     widget.setStyleSheet(desired_cap)
                 elif sheet and PANEL_MARKER in sheet:
                     # The faceplate's own sheet: it is generated whole from

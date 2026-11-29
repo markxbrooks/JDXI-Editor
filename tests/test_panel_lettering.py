@@ -20,7 +20,13 @@ from PySide6.QtWidgets import QApplication, QLabel, QSlider, QWidget
 
 _APP = QApplication.instance() or QApplication([])
 
-from jdxi_editor.ui.style.editor_style import PANEL_MARKER, panel_rules
+from jdxi_editor.ui.style.editor_style import (
+    PANEL_BASE,
+    PANEL_MARKER,
+    in_panel_ink,
+    panel_ink,
+    panel_rules,
+)
 from jdxi_editor.ui.style.rack_skin import REGISTRY, active_skin, set_active_skin
 from jdxi_editor.ui.windows.jdxi.containers.sliders import add_slider_container
 
@@ -99,3 +105,61 @@ def test_a_slider_keeps_its_label_widget():
     slider.setEnabled(False)  # raised AttributeError on a str
     slider.setEnabled(True)
     slider.deleteLater()
+
+
+def _last_colour(widget) -> str:
+    """The colour a stylesheet ends up with (the last declaration wins)."""
+    found = re.findall(r'color:\s*"?([^;"]+)"?;', widget.styleSheet())
+    return found[-1].strip().lower() if found else ""
+
+
+def test_a_legend_that_letters_itself_still_follows_the_skin(restore_skin):
+    """
+    The legends name their own colour, so the panel's sheet never reached
+    them: "Parts Select", "OCTAVE" and the part names stayed red on the Juno.
+    """
+    from jdxi_editor.core.jdxi import JDXi
+    from jdxi_editor.ui.windows.jdxi.helpers.button_row import create_button_row
+    from picoui.specs.widgets import ButtonSpec
+
+    set_active_skin(REGISTRY.get("juno106"), remember=False)
+    parts = QLabel("Parts Select")
+    panel_ink(parts, JDXi.UI.Style.PARTS_SELECT)
+    octave = QLabel("OCTAVE")
+    panel_ink(octave, JDXi.UI.Style.LABEL)
+    row, _button = create_button_row(ButtonSpec(label="Digital Synth 1", slot=None))
+    part = row.itemAt(0).widget()
+
+    for label in (parts, octave, part):
+        assert _last_colour(label) == "#e6e6e6", f"{label.text()!r} is still red"
+        assert label.property(PANEL_BASE), "the style as given was not kept"
+
+
+def test_the_jdxi_skins_are_left_exactly_as_they_were(restore_skin):
+    """
+    A skin that letters nothing of its own leaves each legend the colour its
+    style names -- the part names are a deeper red than the rest, and that
+    distinction has to survive.
+    """
+    from jdxi_editor.core.jdxi import JDXi
+    from jdxi_editor.ui.windows.jdxi.helpers.button_row import create_button_row
+    from picoui.specs.widgets import ButtonSpec
+
+    set_active_skin(REGISTRY.get("glossy_black"), remember=False)
+    parts = QLabel("Parts Select")
+    panel_ink(parts, JDXi.UI.Style.PARTS_SELECT)
+    row, _button = create_button_row(ButtonSpec(label="Digital Synth 1", slot=None))
+
+    assert _last_colour(parts) == "#d51e35"
+    assert _last_colour(row.itemAt(0).widget()) == "#a71920", "the part red changed"
+    assert in_panel_ink(JDXi.UI.Style.LABEL) == JDXi.UI.Style.LABEL
+
+
+def test_the_analog_part_keeps_its_blue(restore_skin):
+    """It marks which part is the analog one; it is meaning, not decoration."""
+    from jdxi_editor.ui.windows.jdxi.helpers.button_row import create_button_row
+    from picoui.specs.widgets import ButtonSpec
+
+    set_active_skin(REGISTRY.get("juno106"), remember=False)
+    row, _button = create_button_row(ButtonSpec(label="Analog Synth", slot=None))
+    assert _last_colour(row.itemAt(0).widget()) == "#00a0e9"
