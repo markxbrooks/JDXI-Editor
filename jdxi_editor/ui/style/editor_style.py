@@ -55,6 +55,56 @@ SHEEN_SLICE_TOP = 5
 # lettering printed on the faceplate. Kept last so it overrides the rules
 # above it, and so switching skin can rewrite it without touching the rest.
 CHASSIS_MARKER = "/* chassis lettering */"
+
+#: Marks a stylesheet as the faceplate's, so that changing skin can rebuild
+#: it. The panel's sheets are set on the widgets themselves and so override
+#: the application's, which is where :func:`chassis_rules` letters everything
+#: else; without a mark there is no way to tell one of them from any other
+#: widget stylesheet during the walk in ``_restyle_application``.
+PANEL_MARKER = "/* panel lettering */"
+
+
+def panel_rules() -> str:
+    """
+    The faceplate's chrome: transparent, and lettered in the active skin's ink.
+
+    The legends on the instrument panel used to be the JD-Xi's red whatever
+    skin was chosen, because the colour was written into the stylesheet rather
+    than taken from the skin. Red lettering is the JD-Xi's own mark; on the
+    Juno's slate panel the legends are white, and its red belongs to the bar
+    behind a section name.
+
+    Only the lettering follows the skin here. The buttons' border and hover
+    keep the accent they had, which each skin already sets as its chassis
+    accent.
+
+    :return: str stylesheet rules, led by :data:`PANEL_MARKER`
+    """
+    from jdxi_editor.ui.style.rack_skin import active_skin
+
+    ink = getattr(active_skin(), "panel_text", "#d51e35")
+    return f"""{PANEL_MARKER}
+        QMainWindow, QWidget, QMenuBar {{
+            background-color: transparent;
+            color: {ink};
+        }}
+        QSlider {{
+            border: #333333;
+        }}
+        QPushButton {{
+            background-color: transparent;
+            border: 1px solid red;
+            color: {ink};
+        }}
+        QPushButton:hover {{
+            background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+            stop:0 #660000, stop:1 #ff1a1a);
+        }}
+        QStatusBar {{
+            background-color: transparent;
+            color: {ink};
+        }}
+    """
 GLOSS_GRADIENT = (
     "qlineargradient(x1:0, y1:0, x2:0, y2:1,"
     " stop:0 #161618, stop:0.5 #0A0A0B, stop:1 #050506)"

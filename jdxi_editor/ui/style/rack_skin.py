@@ -245,6 +245,13 @@ class JDXiSkin(Skin):
     meter = MeterStyle.BARS
     #: The MIDI player's lanes
     lanes = PLAIN_LANES
+    #: The legends printed on the faceplate: the part names, OCTAVE, the
+    #: slider names. The JD-Xi silkscreens them in its red, which is why that
+    #: is the default and every skin looks as it did. It is deliberately not
+    #: :attr:`foreground`, which letters the editors: those are a different
+    #: surface, and a faceplate may print its legends in a colour that would
+    #: be unreadable on a panel of controls.
+    panel_text = "#d51e35"
 
 #: The JDXV's lit chamfer, from the top edge down
 JDXV_CHAMFER = GradientColorStops(
@@ -972,6 +979,9 @@ class Juno106Skin(JDXiSkin):
     #: the red and blue section rules, top to bottom
     red_bar = "#D4202A"
     blue_bar = "#2F6FBE"
+    #: The Juno prints its legends in white and grey, and keeps red for the
+    #: bar behind a section's name. Red lettering is the JD-Xi's own mark.
+    panel_text = LIGHT_LETTERING.text
     chassis = Chassis(
         body="#2E3236", surface="#141618", surface_alt="#1E2226",
         border="#4A4E52", accent=red_bar,
@@ -1572,10 +1582,16 @@ def _restyle_application(_skin: Optional[JDXiSkin] = None) -> None:
     if callable(clear):
         clear()
 
-    from jdxi_editor.ui.style.editor_style import CHASSIS_MARKER, chassis_rules
+    from jdxi_editor.ui.style.editor_style import (
+        CHASSIS_MARKER,
+        PANEL_MARKER,
+        chassis_rules,
+        panel_rules,
+    )
     from jdxi_editor.ui.style.jdxi import JDXiUIStyle
 
     chassis = chassis_rules()
+    panel = panel_rules()
     mounted = active_skin().mounted_controls
     cap = JDXiUIStyle.BUTTON_ROUND_CAP
     flat = JDXiUIStyle.BUTTON_ROUND
@@ -1631,6 +1647,10 @@ def _restyle_application(_skin: Optional[JDXiSkin] = None) -> None:
                 sheet = widget.styleSheet()
                 if sheet == previous_cap:
                     widget.setStyleSheet(desired_cap)
+                elif sheet and PANEL_MARKER in sheet:
+                    # The faceplate's own sheet: it is generated whole from
+                    # the skin, so rebuild it rather than substitute into it
+                    widget.setStyleSheet(panel)
                 elif sheet and ("gloss_panel_" in sheet or CHASSIS_MARKER in sheet):
                     widget.setStyleSheet(repoint(sheet))
             except RuntimeError:

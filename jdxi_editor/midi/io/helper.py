@@ -758,18 +758,30 @@ class MidiIOHelper(MidiInHandler, MidiOutHandler):
 
     def set_midi_ports(self, in_port: str, out_port: str) -> bool:
         """
-        Set MIDI input and output ports
+        Open the ports that were asked for.
 
-        :param in_port: str
-        :param out_port: str
-        :return: bool True on success, False otherwise
+        Either name may be empty, and then that direction is simply not
+        opened. A SoundFont is an output with no input of its own, and a
+        machine may offer no MIDI input at all; refusing the output because
+        there was no input to go with it left the MIDI Player, the keyboard
+        and every editor sending into a closed port, while a FluidSynth test
+        note -- which does not go through MIDI -- was still heard.
+
+        When both were asked for, they still stand or fall together: half a
+        connection to a JD-Xi shows as connected and reads as a dead one.
+
+        :param in_port: str, or empty for no input
+        :param out_port: str, or empty for no output
+        :return: bool True when everything asked for is open
         """
         try:
-            if not self.open_input_port(in_port):
+            if not in_port and not out_port:
                 return False
-            if not self.open_output_port(out_port):
-                # half a connection shows as connected: the input goes too
-                self._close_quietly("midi_in")
+            if in_port and not self.open_input_port(in_port):
+                return False
+            if out_port and not self.open_output_port(out_port):
+                if in_port:
+                    self._close_quietly("midi_in")
                 return False
             return True
 
@@ -797,8 +809,10 @@ class MidiIOHelper(MidiInHandler, MidiOutHandler):
         :return: bool True on success, False otherwise
         """
         try:
-            # Ensure both ports are found
-            if not in_port or not out_port:
+            # One direction is enough: an output-only destination (a
+            # SoundFont) is a valid choice, and so is a machine with no MIDI
+            # input. Nothing at all is not.
+            if not in_port and not out_port:
                 log.message(
                     "JD-Xi MIDI auto-connect failed",
                     level=logging.WARNING,
@@ -866,6 +880,12 @@ class MidiIOHelper(MidiInHandler, MidiOutHandler):
             # Find JD-Xi ports
             jdxi_in_port = find_jdxi_port(self.get_input_ports())
             jdxi_out_port = find_jdxi_port(self.get_output_ports())
+            # Both directions, here. set_midi_ports will open one on its own
+            # when that is what was asked for, but finding only half a JD-Xi
+            # is not a JD-Xi: its editors are filled by reading the
+            # instrument, which needs the input.
+            if not jdxi_in_port or not jdxi_out_port:
+                return False
             return self.connect_port_names(jdxi_in_port, jdxi_out_port)
         except Exception as ex:
             log.error(

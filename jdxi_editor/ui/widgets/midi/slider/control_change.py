@@ -59,7 +59,7 @@ class ControlChangeSlider(Slider):
         :param channels: list
         """
         self.channels = channels
-        self.label = label
+        self.label_text = label  # self.label is the QLabel
         self.current_value = min_value
         self.vertical = vertical
         self.update_style(min_value)

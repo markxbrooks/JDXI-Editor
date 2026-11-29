@@ -204,8 +204,10 @@ class JDXiUIThemeManager(QObject):
 
     @staticmethod
     def apply_transparent(widget: QWidget) -> None:
-        """Apply transparent style"""
-        JDXiUIThemeManager.apply_style(widget, JDXiUIStyle.TRANSPARENT)
+        """The faceplate: transparent, lettered in the active skin's ink."""
+        from jdxi_editor.ui.style.editor_style import panel_rules
+
+        JDXiUIThemeManager.apply_style(widget, panel_rules())
 
     @staticmethod
     def apply_debugger_window(widget: QWidget) -> None:

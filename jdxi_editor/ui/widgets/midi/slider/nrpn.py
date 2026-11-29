@@ -59,7 +59,7 @@ class NRPNSlider(Slider):
         :param partial: int
         :param is_bipolar: bool
         """
-        self.label = label
+        self.label_text = label  # self.label is the QLabel
         self.midi_helper = midi_helper
         self.partial = partial
         self.nrpn_map = nrpn_map
@@ -102,7 +102,7 @@ class NRPNSlider(Slider):
 
         :param value: int
         """
-        log.message(f"{self.label} value changed to {value}")
+        log.message(f"{self.label_text} value changed to {value}")
 
         if not self.min_value <= value <= self.max_value:
             raise ValueError("Value out of range.")

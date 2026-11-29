@@ -75,7 +75,8 @@ class Slider(QWidget):
         parent=None,
     ):
         super().__init__(parent)
-        self.label = label
+        #: the name as given; self.label is the QLabel showing it
+        self.label_text = label
         self.min_value = min_value
         self.max_value = max_value
         self.midi_helper = midi_helper

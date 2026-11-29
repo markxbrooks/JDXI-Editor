@@ -19,6 +19,7 @@ from jdxi_editor.ui.style.factory import (
     toggle_button_style,
 )
 from jdxi_editor.ui.widgets.button.sequencer import SequencerSquare
+from jdxi_editor.ui.style.editor_style import panel_rules
 
 #: step to step, px, on the 1000 px panel
 STEP_PITCH = 28
@@ -88,7 +89,7 @@ def add_sequencer_container(
     sequencer_container_layout.setContentsMargins(STEPS_INSET, 0, 0, 0)
     sequencer_label = QLabel("Sequencer")
     sequencer_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-    sequencer_label.setStyleSheet(JDXi.UI.Style.TRANSPARENT)
+    sequencer_label.setStyleSheet(panel_rules())
     sequencer_layout = QHBoxLayout()
     # --- favorites_button_row, favorite_button = create_favorite_button_row()
     sequencer, sequencer_buttons = create_sequencer_buttons_row(

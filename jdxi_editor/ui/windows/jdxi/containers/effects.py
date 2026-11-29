@@ -7,6 +7,7 @@ from PySide6.QtWidgets import QVBoxLayout, QWidget
 from jdxi_editor.core.jdxi import JDXi
 from jdxi_editor.ui.windows.jdxi.helpers.button_row import create_button_row
 from picoui.specs.widgets import ButtonSpec
+from jdxi_editor.ui.style.editor_style import panel_rules
 
 
 def add_effects_container(fx_container: QWidget, open_vocal_fx, open_effects):
@@ -25,5 +26,5 @@ def add_effects_container(fx_container: QWidget, open_vocal_fx, open_effects):
     fx_layout.setSpacing(6)
     fx_layout.addLayout(vocal_effects_row)
     fx_layout.addLayout(effects_row)
-    fx_container.setStyleSheet(JDXi.UI.Style.TRANSPARENT)
+    fx_container.setStyleSheet(panel_rules())
     return vocal_effects_button, effects_button

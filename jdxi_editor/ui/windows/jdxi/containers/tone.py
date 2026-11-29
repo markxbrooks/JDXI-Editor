@@ -3,19 +3,20 @@ from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWi
 
 from jdxi_editor.core.jdxi import JDXi
 from jdxi_editor.ui.widgets.editor.helper import create_layout_with_items
+from jdxi_editor.ui.style.editor_style import panel_rules
 
 
 def add_tone_container(
     tone_container: QWidget, create_tone_buttons_horizontal_layout, previous_tone, next_tone
 ):
     """For tone buttons, in ``tone_container``"""
-    tone_container.setStyleSheet(JDXi.UI.Style.TRANSPARENT)
+    tone_container.setStyleSheet(panel_rules())
     tone_container_layout = QVBoxLayout(tone_container)
     tone_container_layout.setSpacing(3)
     tone_label_layout = QHBoxLayout()
     tone_label = QLabel("Tone")
     tone_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-    tone_label.setStyleSheet(JDXi.UI.Style.TRANSPARENT)
+    tone_label.setStyleSheet(panel_rules())
     tone_label_layout.addWidget(tone_label)
     tone_container_layout.addLayout(tone_label_layout)
     tone_layout = QHBoxLayout()

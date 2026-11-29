@@ -3,7 +3,14 @@ Slider container
 """
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QHBoxLayout, QLabel, QVBoxLayout, QWidget
+from PySide6.QtWidgets import (
+    QHBoxLayout,
+    QLabel,
+    QSizePolicy,
+    QSlider,
+    QVBoxLayout,
+    QWidget,
+)
 
 from jdxi_editor.core.jdxi import JDXi
 from jdxi_editor.ui.widgets.midi.slider.amp import AmpEnvelopeSlider, AmpLevelSlider
@@ -22,6 +29,12 @@ from jdxi_editor.ui.widgets.midi.slider.lfo import (
     LFORateSlider,
 )
 from jdxi_editor.ui.widgets.midi.slider.lfo.shape import LFOShapeSlider
+
+#: How much smaller a slider's name is than the rest of the panel's text.
+LABEL_SCALE = 0.85
+
+#: Below this a name stops being readable, whatever the scale works out at.
+MIN_LABEL_PX = 9
 
 
 def add_slider_container(slider_container: QWidget, midi_helper) -> dict:
@@ -43,7 +56,18 @@ def add_slider_container(slider_container: QWidget, midi_helper) -> dict:
     slider_style = JDXi.UI.Style.ADSR_DISABLED
 
     def create_slider_with_label(label_text, slider_widget):
-        """create a slider with a label"""
+        """
+        One column of the bank: the name centred over its slider.
+
+        The name is shown here rather than by the slider, for two reasons.
+        The slider letters its own name to the left, which did not line up
+        with the slider under it; and the ten columns are asked to fit a
+        faceplate slot about half the width they would choose, so each one
+        must be free to be narrower than a slider's natural minimum. Left as
+        it was, every column kept its full width, the bank overflowed the
+        slot, and the names at the right lost their last letter -- "Reverb"
+        read as "Rever".
+        """
         container = QWidget()
         layout = QVBoxLayout(container)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -53,10 +77,38 @@ def add_slider_container(slider_container: QWidget, midi_helper) -> dict:
         label.setAlignment(Qt.AlignmentFlag.AlignHCenter)
         label.setMaximumHeight(20)
 
-        slider_widget.setFixedHeight(slider_height)
         slider_widget.setStyleSheet(slider_style)
 
-        # layout.addWidget(label)
+        own = getattr(slider_widget, "label", None)
+        if isinstance(own, QLabel):
+            label.setText(own.text())
+            own.hide()  # the slider's own, left-aligned
+        # A little smaller: ten names side by side must not touch
+        font = label.font()
+        if font.pointSizeF() > 0:
+            font.setPointSizeF(font.pointSizeF() * LABEL_SCALE)
+        else:
+            font.setPixelSize(max(MIN_LABEL_PX, int(font.pixelSize() * LABEL_SCALE)))
+        label.setFont(font)
+
+        # The column may be narrower than a slider would ask for; the slider
+        # keeps its middle so it stays under its name.
+        slider_widget.setMinimumWidth(0)
+        slider_widget.setSizePolicy(
+            QSizePolicy.Policy.Ignored,
+            slider_widget.sizePolicy().verticalPolicy(),
+        )
+        inner = slider_widget.layout()
+        if inner is not None:
+            for index in range(inner.count()):
+                child = inner.itemAt(index).widget()
+                if isinstance(child, QSlider):
+                    inner.setAlignment(child, Qt.AlignmentFlag.AlignHCenter)
+        slider_widget.setFixedHeight(
+            max(1, slider_height - label.sizeHint().height() - layout.spacing())
+        )
+
+        layout.addWidget(label)
         layout.addWidget(slider_widget)
 
         return container

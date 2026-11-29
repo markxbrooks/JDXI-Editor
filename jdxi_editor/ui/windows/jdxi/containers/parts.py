@@ -5,6 +5,7 @@ from jdxi_editor.core.jdxi import JDXi
 from jdxi_editor.core.synth.type import JDXiSynth
 from jdxi_editor.ui.windows.jdxi.helpers.button_row import create_button_row
 from picoui.specs.widgets import ButtonSpec
+from jdxi_editor.ui.style.editor_style import panel_rules
 
 
 def create_parts_container(
@@ -59,7 +60,7 @@ def create_parts_container(
     for row in [digital1_row, digital2_row, drums_row, analog_row, arp_row]:
         parts_layout.addLayout(row)
 
-    parts_container.setStyleSheet(JDXi.UI.Style.TRANSPARENT)
+    parts_container.setStyleSheet(panel_rules())
 
     return parts_container, {
         "digital1": digital1_button,

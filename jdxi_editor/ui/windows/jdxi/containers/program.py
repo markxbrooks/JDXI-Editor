@@ -6,6 +6,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
 from jdxi_editor.core.jdxi import JDXi
+from jdxi_editor.ui.style.editor_style import panel_rules
 
 
 def add_program_container(program_container: QWidget, create_program_buttons_row):
@@ -17,7 +18,7 @@ def add_program_container(program_container: QWidget, create_program_buttons_row
     program_label_layout.setSpacing(1)
     program_label = QLabel("Program")
     program_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-    program_label.setStyleSheet(JDXi.UI.Style.TRANSPARENT)
+    program_label.setStyleSheet(panel_rules())
     program_label_layout.addWidget(program_label)
     program_container_layout.addLayout(program_label_layout)
     program_layout = QHBoxLayout()

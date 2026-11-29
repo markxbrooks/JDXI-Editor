@@ -3,6 +3,7 @@ from PySide6.QtWidgets import QHBoxLayout, QLabel
 from jdxi_editor.core.jdxi import JDXi
 from jdxi_editor.ui.widgets.wheel.mod import ModWheel
 from jdxi_editor.ui.widgets.wheel.pitch import PitchWheel
+from jdxi_editor.ui.style.editor_style import panel_rules
 
 
 def build_wheel_label_row():
@@ -12,7 +13,7 @@ def build_wheel_label_row():
 
     for text in ["Pitch", "Mod"]:
         label = QLabel(text)
-        label.setStyleSheet(JDXi.UI.Style.TRANSPARENT)
+        label.setStyleSheet(panel_rules())
         label_layout.addWidget(label)
         label_layout.addStretch()
 
