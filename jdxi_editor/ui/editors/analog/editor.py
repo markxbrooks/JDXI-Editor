@@ -261,6 +261,9 @@ class AnalogSynthEditor(BaseSynthEditor):
         from jdxi_editor.ui.editors.history import install_edit_history
 
         install_edit_history(self)
+        from jdxi_editor.ui.editors.ab_compare import install_ab_compare
+
+        install_ab_compare(self)
         log.message(
             scope=self.__class__.__name__,
             message=f"[_create_sections] done [self.controls keys:] {list(self.controls.keys()) if self.controls else []}",

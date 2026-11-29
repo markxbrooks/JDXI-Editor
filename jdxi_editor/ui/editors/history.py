@@ -10,6 +10,7 @@ back every value as it was before its first change.
 from __future__ import annotations
 
 import time
+from contextlib import contextmanager
 from typing import Optional
 
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QWidget
@@ -88,6 +89,7 @@ class EditHistory:
         self._sealed = True
         self._group_depth = 0
         self._group: Optional[_Edit] = None
+        self._attach = 0  # inside attached(): changes join the step just recorded
         self._modified = False
         self._on_state = (
             []
@@ -118,6 +120,11 @@ class EditHistory:
             self._update()
             return
         top = self._undo[-1] if self._undo else None
+        if self._attach and top is not None:
+            top.record(widget, old, new)
+            self._redo.clear()
+            self._update()
+            return
         if (
             top is not None
             and not self._sealed
@@ -134,6 +141,24 @@ class EditHistory:
         self._sealed = False
         self._redo.clear()
         self._update()
+
+    @contextmanager
+    def attached(self):
+        """Changes made inside join the step just recorded (Link partials)."""
+        self._attach += 1
+        try:
+            yield
+        finally:
+            self._attach -= 1
+
+    @contextmanager
+    def replaying_values(self):
+        """setValue inside is sent, and is not a new step (trying PCM waves)."""
+        self._replaying = True
+        try:
+            yield
+        finally:
+            self._replaying = False
 
     def begin_group(self) -> None:
         """The changes until end_group are one step (several controls, one Undo)."""

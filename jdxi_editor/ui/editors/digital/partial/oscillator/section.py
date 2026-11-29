@@ -89,8 +89,15 @@ class DigitalOscillatorSection(BaseOscillatorSection):
         # With singleton, controls registered by PCMWaveWidget are already in the shared registry
         # Just ensure they're accessible via self.controls
         self.controls[self.SYNTH_SPEC.Param.PCM_WAVE_GAIN] = self.pcm_wave.pcm_wave_gain
-        self.controls[self.SYNTH_SPEC.Param.PCM_WAVE_NUMBER] = (
-            self.pcm_wave.pcm_wave_number
+        wave_number = self.SYNTH_SPEC.Param.PCM_WAVE_NUMBER
+        self.controls[wave_number] = self.pcm_wave.pcm_wave_number
+        # Through the editor, so choosing a wave is one Undo step (and is sent once).
+        try:
+            self.pcm_wave.pcm_wave_number.valueChanged.disconnect()
+        except (RuntimeError, TypeError):
+            pass
+        self.pcm_wave.pcm_wave_number.valueChanged.connect(
+            lambda value, param=wave_number: self._on_parameter_changed(param, value)
         )
         # Also set as direct attributes for _has_pcm() compatibility (though we check pcm_wave now)
         self.pcm_wave_gain = self.pcm_wave.pcm_wave_gain

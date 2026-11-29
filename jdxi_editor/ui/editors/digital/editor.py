@@ -32,6 +32,7 @@ Dependencies:
 from typing import TYPE_CHECKING, Any, Dict, Optional
 
 from decologr import Decologr as log
+
 from picoui.helpers.layout import create_layout_with_items
 from picoui.signals.signals_blocked import blocked_signals
 
@@ -40,9 +41,18 @@ JDXI_VOICES = 4
 if TYPE_CHECKING:
     from jdxi_editor.ui.windows.jdxi.instrument import JDXiInstrument
 
+from picomidi.sysex.parameter.address import AddressParameter
+from picomidi.utils.conversion import midi_value_to_fraction, midi_value_to_ms
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QKeySequence, QShortcut
-from PySide6.QtWidgets import QGroupBox, QHBoxLayout, QLabel, QSizePolicy, QTabWidget, QLayout
+from PySide6.QtWidgets import (
+    QGroupBox,
+    QHBoxLayout,
+    QLabel,
+    QLayout,
+    QSizePolicy,
+    QTabWidget,
+)
 
 from jdxi_editor.core.synth.factory import create_synth_data
 from jdxi_editor.core.synth.type import JDXiSynth
@@ -76,8 +86,6 @@ from jdxi_editor.ui.preset.widget import InstrumentPresetWidget
 from jdxi_editor.ui.widgets.editor.base import EditorBaseWidget
 from jdxi_editor.ui.widgets.editor.helper import transfer_layout_items
 from jdxi_editor.ui.widgets.panel.partial import PartialsPanel
-from picomidi.sysex.parameter.address import AddressParameter
-from picomidi.utils.conversion import midi_value_to_fraction, midi_value_to_ms
 
 
 class DigitalSynthEditor(BaseSynthEditor):
@@ -248,9 +256,14 @@ class DigitalSynthEditor(BaseSynthEditor):
         )
         self._add_tab(key=Digital.Tab.PRESETS, widget=instrument_widget)
         self._setup_partial_tabs(container_layout, self.midi_helper)
+        from jdxi_editor.ui.editors.digital.partial_tools import PartialLink
         from jdxi_editor.ui.editors.history import install_edit_history
 
         install_edit_history(self)
+        self.partial_link = PartialLink(self)
+        from jdxi_editor.ui.editors.ab_compare import install_ab_compare
+
+        install_ab_compare(self)
         self._ui_setup = True
 
     def set_style(self):
@@ -331,25 +344,75 @@ class DigitalSynthEditor(BaseSynthEditor):
         self._add_partial_clipboard_row(container_layout)
 
     def _add_partial_clipboard_row(self, layout: QLayout) -> None:
-        """Copy / paste current Digital partial (Manager copyPart / pastePart)."""
-        from PySide6.QtWidgets import QHBoxLayout
+        """Copy, paste and swap a partial or one section; link, randomize, browse PCM waves."""
+        from PySide6.QtWidgets import QCheckBox, QComboBox, QHBoxLayout, QPushButton
 
-        from jdxi_editor.ui.editors.helpers.widgets import create_round_button_with_label
+        from jdxi_editor.ui.editors.digital.partial_tools import SECTION_LABELS
+        from jdxi_editor.ui.editors.helpers.widgets import (
+            create_round_button_with_label,
+        )
 
         copy_row, _ = create_round_button_with_label(
             "Copy Partial",
             "mdi.content-copy",
             self.copy_current_partial,
-            "Copy the currently selected partial's parameters",
+            "Copy the current partial, or the section chosen beside it",
         )
         paste_row, _ = create_round_button_with_label(
             "Paste Partial",
             "mdi.content-paste",
             self.paste_current_partial,
-            "Paste into the currently selected partial",
+            "Paste into the current partial. One Undo step.",
         )
-        row = create_layout_with_items(vertical=True, items=[copy_row, paste_row], end_stretch=True)
-        layout.addLayout(row)
+        column = create_layout_with_items(vertical=True, items=[copy_row, paste_row], end_stretch=True)
+
+        tools = QHBoxLayout()
+        self._partial_section = QComboBox()
+        self._partial_section.setObjectName("partialSection")
+        self._partial_section.addItem("Whole partial", "")
+        for key, label in SECTION_LABELS.items():
+            self._partial_section.addItem(label, key)
+        self._partial_section.setToolTip("Copy, paste and swap this much of the partial")
+        tools.addWidget(self._partial_section)
+
+        swap = QPushButton("Swap")
+        swap.setObjectName("swapPartial")
+        swap.setToolTip("Swap the current partial with the one chosen, as one Undo step")
+        swap.clicked.connect(self.swap_current_partial)
+        tools.addWidget(swap)
+        self._swap_with = QComboBox()
+        self._swap_with.setObjectName("swapWith")
+        for number in (1, 2, 3):
+            self._swap_with.addItem(f"with partial {number}", number)
+        self._swap_with.setCurrentIndex(1)
+        tools.addWidget(self._swap_with)
+
+        link = QCheckBox("Link partials")
+        link.setObjectName("linkPartials")
+        link.setToolTip(
+            "A change goes to the other partials that are on. "
+            "Each partial keeps its own waveform, PCM wave, pitch and detune."
+        )
+        link.toggled.connect(self._set_partial_link)
+        tools.addWidget(link)
+
+        randomize = QPushButton("Randomize")
+        randomize.setObjectName("randomizeTone")
+        randomize.setToolTip("Vary a section, the partial or the whole tone. Each press is one Undo step.")
+        randomize.clicked.connect(self.randomize_tone)
+        tools.addWidget(randomize)
+
+        browse = QPushButton("PCM waves")
+        browse.setObjectName("browsePcm")
+        browse.setToolTip("Browse the PCM waves by family, search them and try them by ear")
+        browse.clicked.connect(self.browse_pcm_waves)
+        tools.addWidget(browse)
+        tools.addStretch()
+
+        block = QVBoxLayout()
+        block.addLayout(column)
+        block.addLayout(tools)
+        layout.addLayout(block)
 
     def _current_partial_panel(self):
         idx = self.tab_widget.currentIndex() if self.tab_widget else -1
@@ -362,36 +425,83 @@ class DigitalSynthEditor(BaseSynthEditor):
             return self.partial_editors[pn]
         return self.partial_editors.get(1)
 
-    def copy_current_partial(self) -> None:
-        from jdxi_editor.ui.editors.helpers.partial_clipboard import copy_partial
+    def _chosen_section(self) -> str:
+        box = getattr(self, "_partial_section", None)
+        return box.currentData() if box is not None else ""
 
+    def _current_partial_number(self) -> int:
         panel = self._current_partial_panel()
-        if panel is None or not hasattr(panel, "get_controls_as_dict"):
-            log.warning("No partial panel to copy", scope=self.__class__.__name__)
-            return
-        copy_partial("digital_partial", panel.get_controls_as_dict())
+        return int(getattr(panel, "partial_number", 1) or 1)
 
-    def paste_current_partial(self) -> None:
-        from jdxi_editor.ui.editors.helpers.partial_clipboard import (
-            apply_controls_to_editor,
-            paste_partial,
-        )
+    def copy_current_partial(self) -> None:
+        from jdxi_editor.ui.editors.digital.partial_tools import copy
 
         panel = self._current_partial_panel()
         if panel is None:
+            log.warning("No partial panel to copy", scope=self.__class__.__name__)
+            return
+        copy(self, self._current_partial_number(), self._chosen_section())
+
+    def paste_current_partial(self) -> None:
+        from PySide6.QtWidgets import QMessageBox
+
+        from jdxi_editor.ui.editors.digital.partial_tools import clip, paste
+
+        if self._current_partial_panel() is None:
             log.warning("No partial panel to paste into", scope=self.__class__.__name__)
             return
-        controls = paste_partial("digital_partial")
-        if controls is None:
-            from PySide6.QtWidgets import QMessageBox
-
-            QMessageBox.warning(
-                self,
-                "Paste Partial",
-                "Clipboard is empty or not a Digital partial. Copy a partial first.",
-            )
+        if clip() is None:
+            QMessageBox.warning(self, "Paste Partial", "Copy a partial first.")
             return
-        apply_controls_to_editor(panel, controls)
+        paste(self, self._current_partial_number())
+
+    def swap_current_partial(self) -> None:
+        from jdxi_editor.ui.editors.digital.partial_tools import swap
+
+        if self._current_partial_panel() is None:
+            return
+        other = self._swap_with.currentData() if getattr(self, "_swap_with", None) else None
+        if other is None:
+            return
+        swap(self, self._current_partial_number(), int(other), self._chosen_section())
+
+    def _set_partial_link(self, on: bool) -> None:
+        link = getattr(self, "partial_link", None)
+        if link is not None:
+            link.enabled = bool(on)
+
+    def randomize_tone(self) -> None:
+        from jdxi_editor.ui.editors.digital.randomize_dialog import RandomizeDialog
+
+        if self._current_partial_panel() is None:
+            return
+        RandomizeDialog(self, self._current_partial_number(), self).exec()
+
+    def browse_pcm_waves(self) -> None:
+        from jdxi_editor.ui.editors.digital.partial_tools import widget_of
+        from jdxi_editor.ui.editors.digital.wave_browser import WaveBrowser
+
+        partial = self._current_partial_number()
+        wave = widget_of(self, partial, "PCM_WAVE_NUMBER")
+        if wave is None:
+            return
+        WaveBrowser(
+            wave,
+            play_note=self._play_try_note,
+            title=f"PCM wave · partial {partial}",
+            history=getattr(self, "history", None),
+            parent=self,
+        ).exec()
+
+    def _play_try_note(self, note: int, velocity: int) -> None:
+        helper = getattr(self, "midi_helper", None)
+        if helper is None:
+            return
+        channel = int(self.midi_channel or 0) + 1  # the helper takes 1-16
+        if velocity:
+            helper.send_note_on(note, velocity, channel)
+        else:
+            helper.send_note_off(note, 0, channel)
 
     def _on_partial_state_changed(
             self, partial: DigitalPartial, enabled: bool, selected: bool

@@ -10,10 +10,10 @@ Sizes are lines in Studio. "Needs" lists the v2 modules the feature imports.
 | Feature | Studio module | Lines | Needs | Decision |
 |---|---|---|---|---|
 | Undo / redo / reload | `history.py` | 587 | nothing | Done: Digital, Analog, Drum |
-| SuperNATURAL partial tools | `partial_tools.py` | 271 | nothing | Reimplement, after undo |
-| PCM wave browser | `wave_browser.py` | 320 | nothing | Reimplement, after undo |
-| Randomize a tone | `randomize_dialog.py` | 126 | nothing | Reimplement, after undo |
-| A/B compare | `ab_compare.py` | 1003 | context, framework, history, partial_tools | Reimplement later |
+| SuperNATURAL partial tools | `partial_tools.py` | 271 | nothing | Done: link, copy, paste, swap |
+| PCM wave browser | `wave_browser.py` | 320 | nothing | Done: families, search, try |
+| Randomize a tone | `randomize_dialog.py` | 126 | nothing | Done: one Undo step |
+| A/B compare | `ab_compare.py` | 1003 | context, framework, history, partial_tools | Done: editor values, one Undo step |
 | Save on the JD-Xi wizard | `write_wizard.py` | 388 | context, safety_net | Reimplement later, tested on the instrument |
 | Self-test window | `windows/selftest.py` | 885 | history | Leave out; reconsider after undo |
 | Programs page with mixer | `programs.py` | 1118 | brand, context, history, offline, restyle, widgets, write_wizard | Leave out |
@@ -32,24 +32,24 @@ before a new sound discards edits is not part of this: the Editor still
 replaces the sound, and the steps are cleared. The wave browser, randomize and
 partial tools can each make one step through `begin_group` / `end_group`.
 
-**SuperNATURAL partial tools, the PCM wave browser and randomize.** None of
-them imports v2. They work on the three partials of a Digital tone:
+**SuperNATURAL partial tools, the PCM wave browser and randomize.** Done, on
+the Digital editors. Link partials copies a change to the other partials that
+are on, except the oscillator's identity, and it is the same Undo step. Copy,
+paste and swap share one clipboard between Digital 1 and Digital 2, for a
+whole partial or one section. Randomize varies a section, a partial or the
+tone by a little, a medium amount or much, and each press is one step. The
+PCM browser lists the 160 waves by family, with search, favourites and Try;
+OK is one step and Cancel puts the wave back.
 
-- link partials (a change goes to the other partials that are on, except the
-  oscillator's identity), and copy, paste and swap a partial or a section;
-- the 160 PCM waves by family, with search, favourites and "Try", which sets
-  the wave and plays a short note;
-- randomize a section, a partial or the whole tone by a small, medium or
-  large amount.
-
-The Editor already has a PCM wave control (`ui/widgets/pcm/wave.py`) and an
-Analog randomize (`ui/editors/helpers/analog_random.py`); the Studio versions
-add the Digital side. Each should follow undo, so that one press is one step.
-
-**A/B compare.** Two snapshots of one part's tone, switched while playing.
-It is the largest of the editing features and depends on v2's context and
-framework. Reimplement it after undo, on the Editor's Digital and Analog
-editors, with the snapshot taken from the editor's own parameter values.
+**A/B compare.** Done, in `jdxi_editor/ui/editors/ab_compare.py`, on the
+Digital and Analog editors. A and B each hold a photo of that part's tone,
+taken from the editor's own parameter values. Capture stores the tone in the
+chosen slot. Clicking a slot, or Switch, recalls it, and the recall is one
+Undo step. The photos are kept per part in `~/.jdxi_editor/ab_compare` and
+come back at start; nothing is sent until a slot is pressed. After a program
+change, or when a photo was stored in another session, a recall asks first.
+A photo that has been edited since it was recalled is marked. Studio's
+read-back of the JD-Xi, and saving a photo as `.syx`, are not part of this.
 
 **Save on the JD-Xi wizard.** The JD-Xi only writes whole programs into banks
 E–H. The wizard names the temporary program, chooses a slot from the user
@@ -86,6 +86,6 @@ only with a translator to keep it current.
 ## Order
 
 1. Undo / redo / reload in the Digital, Analog and Drum editors. Done.
-2. Partial tools, the wave browser and randomize for Digital tones.
-3. A/B compare.
+2. Partial tools, the wave browser and randomize for Digital tones. Done.
+3. A/B compare. Done.
 4. The Save on the JD-Xi wizard, with hardware tests.

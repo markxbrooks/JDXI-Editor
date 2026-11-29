@@ -158,6 +158,7 @@ def test_start_opens_the_chosen_index_without_starting_the_synth_driver(monkeypa
         def __init__(self):
             self.synth = object()
             self.started = False
+            self.programs = []
 
         def start(self, *args, **kwargs):
             self.started = True
@@ -167,7 +168,8 @@ def test_start_opens_the_chosen_index_without_starting_the_synth_driver(monkeypa
             return 4
 
         def program_select(self, channel, sfid, bank, preset):
-            self.program = (channel, sfid, bank, preset)
+            self.programs.append((channel, sfid, bank, preset))
+            return 0
 
         def delete(self):
             events.append("synth-delete")
@@ -203,7 +205,10 @@ def test_start_opens_the_chosen_index_without_starting_the_synth_driver(monkeypa
     try:
         assert sfid == 4
         assert synth.loaded == "piano.sf2"
-        assert synth.program == (0, 4, 0, 0)
+        # Every channel is given a program, not only the first: see
+        # test_every_midi_channel_is_given_a_program
+        assert (0, 4, 0, 0) in synth.programs
+        assert len(synth.programs) == 16
         assert not synth.started
         assert opened["device"] == 7
         assert opened["samplerate"] == SAMPLE_RATE
@@ -376,3 +381,62 @@ def test_the_stream_keeps_a_deeper_buffer_and_dropouts_are_counted():
     finally:
         player.stop()
     assert sys.getswitchinterval() == before
+
+
+def test_every_midi_channel_is_given_a_program():
+    """
+    Only channel 1 used to be selected, so the Test Note button (channel 1)
+    was heard while a MIDI file, the keyboard and every JD-Xi part but
+    Digital 1 play on other channels and were silent.
+    """
+    from jdxi_editor.audio.soundfont_output import _select_every_channel
+
+    calls = []
+
+    class Synth:
+        def program_select(self, channel, sfid, bank, preset):
+            calls.append((channel, sfid, bank, preset))
+            return 0
+
+    _select_every_channel(Synth(), 7)
+
+    assert [c[0] for c in calls] == list(range(16)), "not every channel selected"
+    assert all(sfid == 7 and preset == 0 for _ch, sfid, _bank, preset in calls)
+    banks = {channel: bank for channel, _sfid, bank, _preset in calls}
+    assert banks[9] == 128, "the drum channel did not take the drum bank"
+    assert all(bank == 0 for channel, bank in banks.items() if channel != 9)
+
+
+def test_a_soundfont_without_a_drum_bank_falls_back_to_the_melodic_one():
+    """A SoundFont of one instrument has no bank 128; silence would be worse."""
+    from jdxi_editor.audio.soundfont_output import _select_every_channel
+
+    calls = []
+
+    class PianoOnly:
+        def program_select(self, channel, sfid, bank, preset):
+            calls.append((channel, bank))
+            return -1 if bank == 128 else 0
+
+    _select_every_channel(PianoOnly(), 1)
+
+    assert (9, 128) in calls, "the drum bank was never tried"
+    assert (9, 0) in calls, "the drum channel was left without a program"
+
+
+def test_a_channel_that_raises_does_not_stop_the_others():
+    """One unusable channel must not leave the rest of them silent."""
+    from jdxi_editor.audio.soundfont_output import _select_every_channel
+
+    seen = []
+
+    class Awkward:
+        def program_select(self, channel, sfid, bank, preset):
+            seen.append(channel)
+            if channel == 3:
+                raise RuntimeError("no preset here")
+            return 0
+
+    _select_every_channel(Awkward(), 1)
+
+    assert seen == list(range(16))

@@ -143,11 +143,13 @@ class SearchableFilterableComboBox(QWidget):
         # --- Main combo box (slot=None: we connect currentIndexChanged below, not currentTextChanged)
         main_bar, self.combo_box = create_combo_row(label=label, slot=None)
         self.combo_box.currentIndexChanged.connect(self._on_combo_index_changed)
+        self.previous = 0  # the value before the latest one, for undo
         self.set_combo_dimensions(self.combo_box)
         layout.addRow(main_bar)
 
         # --- Initial population
         self._populate_combo()
+        self.previous = self.value()
 
     def add_search(
         self, search_label: str, search_placeholder: str, use_analog_style: bool
@@ -301,6 +303,11 @@ class SearchableFilterableComboBox(QWidget):
             original_index = self._filtered_to_original[idx]
             original_value = self._full_values[original_index]
             self.valueChanged.emit(original_value)
+            if self.signalsBlocked():
+                from jdxi_editor.ui.editors.history import note_external_value
+
+                note_external_value(self)
+            self.previous = original_value
             log.debug(
                 f"Combo box changed: filtered_index={idx}, "
                 f"original_index={original_index}, value={original_value}"
@@ -330,8 +337,18 @@ class SearchableFilterableComboBox(QWidget):
         # --- Find position in filtered list
         if original_index in self._filtered_to_original:
             filtered_index = self._filtered_to_original.index(original_index)
+            before = self.value()
             with blocked_signals(self.combo_box):
                 self.combo_box.setCurrentIndex(filtered_index)
+            if self.value() == before:
+                return
+            if self.signalsBlocked():
+                from jdxi_editor.ui.editors.history import note_external_value
+
+                note_external_value(self)
+            else:
+                self.valueChanged.emit(self.value())
+            self.previous = self.value()
         else:
             log.warning(
                 f"Value {value} (original_index={original_index}) not in filtered list. "

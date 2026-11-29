@@ -376,6 +376,41 @@ def copy_s16(pcm: np.ndarray, out: np.ndarray) -> None:
         out[count:].fill(0)
 
 
+#: MIDI channels a SoundFont is played on. Everything arriving over MIDI --
+#: a file, the keyboard, the JD-Xi's own parts -- carries a channel, and a
+#: channel with no program selected makes no sound at all.
+MIDI_CHANNELS = 16
+
+#: General MIDI puts the drum kits in bank 128, on channel 10 (9 counting
+#: from zero). A SoundFont of one instrument has no such bank, so the drum
+#: channel falls back to the melodic one rather than being left silent.
+DRUM_CHANNEL = 9
+DRUM_BANK = 128
+
+
+def _select_every_channel(synth, sfid: int) -> None:
+    """
+    Give all sixteen MIDI channels a program from the SoundFont.
+
+    Only channel 1 used to be selected. A note sent to it was heard -- which
+    is what the Test Note button does -- while a MIDI file, the keyboard and
+    every JD-Xi part but Digital 1 play on other channels and were silent.
+
+    :param synth: the FluidSynth instance
+    :param sfid: int the loaded SoundFont's id
+    :return: None
+    """
+    for channel in range(MIDI_CHANNELS):
+        bank = DRUM_BANK if channel == DRUM_CHANNEL else 0
+        try:
+            if synth.program_select(channel, sfid, bank, 0) == -1 and bank:
+                # No drum bank in this SoundFont: better the melodic preset
+                # than a channel that cannot be heard.
+                synth.program_select(channel, sfid, 0, 0)
+        except Exception as ex:
+            log.warning(f"SoundFont channel {channel + 1} has no program: {ex}")
+
+
 #: Name of the MIDI port other apps (and the MIDI Output list) see
 MIDI_PORT_NAME = "SoundFont (JD-Xi Editor)"
 
@@ -512,7 +547,7 @@ class SoundfontOutput:
         try:
             with self._lock:
                 sfid = synth.sfload(sf_path)
-                synth.program_select(0, sfid, 0, 0)
+                _select_every_channel(synth, sfid)
             self.sfid = sfid
             self._allocate()
             opener = stream_factory or _output_stream
