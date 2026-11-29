@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (
 )
 
 from jdxi_editor.core.jdxi import JDXi
+from jdxi_editor.ui.style.editor_style import panel_heading_background_ink
 from jdxi_editor.ui.widgets.midi.slider.amp import AmpEnvelopeSlider, AmpLevelSlider
 from jdxi_editor.ui.widgets.midi.slider.effects import (
     DelaySlider,
@@ -123,6 +124,10 @@ def add_slider_container(slider_container: QWidget, midi_helper) -> dict:
         label = QLabel(label_text)
         label.setAlignment(Qt.AlignmentFlag.AlignHCenter)
         label.setMaximumHeight(20)
+        # The name of a section, as the bar across the Juno's panel carries
+        # them. These have no style of their own, so the base is empty and a
+        # skin without a bar leaves them exactly as they were.
+        panel_heading_background_ink(label, "")
 
         layout.addWidget(label)
         row_layout = QHBoxLayout()

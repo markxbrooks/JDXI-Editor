@@ -5,7 +5,10 @@ from jdxi_editor.core.jdxi import JDXi
 from jdxi_editor.core.synth.type import JDXiSynth
 from jdxi_editor.ui.windows.jdxi.helpers.button_row import create_button_row
 from picoui.specs.widgets import ButtonSpec
-from jdxi_editor.ui.style.editor_style import panel_ink, panel_rules
+from jdxi_editor.ui.style.editor_style import (
+    panel_heading_background_ink,
+    panel_rules,
+)
 
 
 def create_parts_container(
@@ -25,7 +28,7 @@ def create_parts_container(
     parts_layout.setSpacing(3)
 
     parts_label = QLabel("Parts Select")
-    panel_ink(parts_label, JDXi.UI.Style.PARTS_SELECT)
+    panel_heading_background_ink(parts_label, JDXi.UI.Style.PARTS_SELECT)
     parts_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
     parts_layout.addWidget(parts_label)
 

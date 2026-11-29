@@ -16,11 +16,13 @@ def add_effects_container(fx_container: QWidget, open_vocal_fx, open_effects):
     vocal_effects_row, vocal_effects_button = create_button_row(
         ButtonSpec(label="Vocoder", slot=open_vocal_fx),
         vertical=True,
+        heading=True,
     )
     effects_row, effects_button = create_button_row(
         ButtonSpec(label="Effects", slot=open_effects),
         vertical=True,
         spacing=10,
+        heading=True,
     )
     vocal_effects_row.setSpacing(3)
     fx_layout.setSpacing(6)

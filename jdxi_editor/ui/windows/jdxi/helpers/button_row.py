@@ -3,7 +3,10 @@ from typing import Union, Callable, Any
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QVBoxLayout
 
 from jdxi_editor.core.jdxi import JDXi
-from jdxi_editor.ui.style.editor_style import panel_ink
+from jdxi_editor.ui.style.editor_style import (
+    panel_heading_background_ink,
+    panel_ink,
+)
 from jdxi_editor.ui.widgets.label_click import make_label_clickable
 from picoui.helpers.layout import create_layout_with_items
 from picoui.specs.widgets import ButtonSpec
@@ -25,11 +28,17 @@ def create_button_row(
     slot=None,
     vertical=False,
     spacing=10,
+    heading=False,
 ):
     """Create address row with label and circular button.
 
     Accepts either (text, slot) for backward compatibility or a ButtonSpec.
     When a ButtonSpec is passed, slot is ignored; use spec.slot.
+
+    `heading` marks a row that names a section of the panel rather than one
+    of the synth's parts. Where a skin letters its headings on bars, such a
+    row takes the second one: on the Juno the blue bar, which on the machine
+    carries the part of the panel that is not the synth's parameters.
     """
     if isinstance(text_or_spec, ButtonSpec):
         spec = text_or_spec
@@ -44,7 +53,7 @@ def create_button_row(
         vertical = False
     else:
         vertical = True
-    label = create_part_label(text)
+    label = create_part_label(text, heading)
     row = create_layout_with_items(vertical=vertical, spacing=spacing, items=[label])
 
     # Add spacer to push button to right
@@ -58,11 +67,20 @@ def create_button_row(
     return row, button
 
 
-def create_part_label(text: str) -> QLabel:
-    """Add label for part with color based on text"""
+def create_part_label(text: str, heading: bool = False) -> QLabel:
+    """
+    Add label for part with color based on text
+
+    :param text: str the part's name
+    :param heading: bool names a section of the panel rather than a part, and
+        so takes the skin's second bar where it has one
+    :return: QLabel
+    """
     label = QLabel(text)
     if text == "Analog Synth":
         label.setStyleSheet(JDXi.UI.Style.LABEL_ANALOG_SYNTH_PART)
+    elif heading:
+        panel_heading_background_ink(label, JDXi.UI.Style.LABEL_SYNTH_PART, alt=True)
     else:
         panel_ink(label, JDXi.UI.Style.LABEL_SYNTH_PART)
     return label

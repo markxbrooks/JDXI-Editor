@@ -71,6 +71,68 @@ PANEL_MARKER = "/* panel lettering */"
 PANEL_BASE = "jdxiPanelBase"
 
 
+#: Set on a faceplate heading, holding the style it was given. Headings are
+#: kept apart from :data:`PANEL_BASE` because they are rebuilt differently: a
+#: heading takes the skin's ink *and* its heading background.
+PANEL_HEADING_BASE = "jdxiPanelHeadingBase"
+
+#: Set beside it when the heading belongs on the skin's second bar.
+PANEL_HEADING_ALT = "jdxiPanelHeadingAlt"
+
+#: Room around a heading's text, so its background reads as a bar across the
+#: section rather than a tint behind the letters.
+HEADING_PADDING = "1px 6px"
+
+
+def in_panel_heading_background_ink(base: str, alt: bool = False) -> str:
+    """
+    *base*, as a section heading in the active skin's colours.
+
+    The Juno-106 names each section in white reversed out of a coloured bar;
+    the JD-Xi prints its headings straight on the panel. A skin that gives no
+    heading background is therefore left exactly as it was, and the headings
+    stay whatever their own style says.
+
+    Both colours are appended rather than substituted: these styles are plain
+    declaration blocks, so the last declaration wins, whichever the style
+    named.
+
+    :param base: str the style as written
+    :param alt: bool the skin's second bar rather than its first
+    :return: str
+    """
+    from jdxi_editor.ui.style.rack_skin import active_skin
+
+    skin = active_skin()
+    attribute = "panel_heading_background_alt" if alt else "panel_heading_background"
+    background = getattr(skin, attribute, None)
+    if not background:
+        return base  # this skin has no bar: leave the heading be
+    ink = getattr(skin, "panel_text", None)
+    colour = f"\n            color: {ink};" if ink else ""
+    return (
+        f"{base}{colour}"
+        f"\n            background-color: {background};"
+        f"\n            padding: {HEADING_PADDING};"
+    )
+
+
+def panel_heading_background_ink    (
+    widget: "QWidget", base: str, alt: bool = False
+) -> None:
+    """
+    Make *widget* a section heading in the active skin's colours.
+
+    :param widget: QWidget a heading on the faceplate
+    :param base: str the style it would otherwise have been given
+    :param alt: bool the skin's second bar rather than its first
+    :return: None
+    """
+    widget.setProperty(PANEL_HEADING_BASE, base)
+    widget.setProperty(PANEL_HEADING_ALT, alt)
+    widget.setStyleSheet(in_panel_heading_background_ink(base, alt))
+
+
 def in_panel_ink(base: str) -> str:
     """
     *base*, lettered in the active skin's panel ink.
@@ -89,7 +151,7 @@ def in_panel_ink(base: str) -> str:
     return f"{base}\n            color: {ink};"
 
 
-def panel_ink(widget, base: str) -> None:
+def panel_ink(widget: "QWidget", base: str) -> None:
     """
     Letter *widget* with *base* in the active skin's ink, and remember how.
 

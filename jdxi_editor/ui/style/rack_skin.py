@@ -103,14 +103,12 @@ from picoui.skin.textures import (  # noqa: F401
     wood_tile as _wood_tile,
 )
 
-
 #: QSettings key holding the chosen skin's id
 SKIN_SETTING = "ui/skin"
 
 #: The editor's illuminated red (AppEditorStyle.ACCENT): the accent of the
 #: skins whose machines have no colour of their own to lend
 EDITOR_ACCENT = "#E04435"
-
 
 #: The JD-Xi's orange-on-dark-red display
 ROLAND_LCD = LcdPalette(
@@ -255,6 +253,13 @@ class JDXiSkin(Skin):
     #: those are a different surface, and a faceplate may print its legends
     #: in a colour that would be unreadable on a panel of controls.
     panel_text: Optional[str] = None
+
+    #: The bar a section's name is reversed out of, and the second bar for
+    #: the sections that are not the synth's own. None for both on a skin
+    #: that prints its headings straight on the panel, as the JD-Xi does.
+    panel_heading_background: Optional[str] = None
+    panel_heading_background_alt: Optional[str] = None
+
 
 #: The JDXV's lit chamfer, from the top edge down
 JDXV_CHAMFER = GradientColorStops(
@@ -401,7 +406,6 @@ JUNO_WOOD = GradientColorStops(
     )
 )
 
-
 #: Ivory painted steel, top to bottom
 IVORY_PAINT = GradientColorStops(
     (
@@ -450,6 +454,7 @@ class IvoryWalnutSkin(JDXiSkin):
     )
     #: A walnut end cheek rather than a rack ear
     ear = EarSpec(WoodFill(WALNUT), rim=(48, 28, 14), screw=(196, 186, 168))
+
 
 #: The TR-808's matte charcoal, top to bottom
 TR808_CHARCOAL = GradientColorStops(
@@ -503,6 +508,7 @@ class Tr808Skin(JDXiSkin):
     )
     #: A teak side panel, as the 808 has
     ear = EarSpec(WoodFill(TEAK), rim=(30, 18, 9))
+
 
 #: The TB-303's painted cheeks, across from their outer edge
 TB303_CHEEK = GradientColorStops(
@@ -574,6 +580,7 @@ class Tb303Skin(JDXiSkin):
         screw=(182, 188, 186),
         screw_inset=11,
     )
+
 
 #: The TR-909's light grey painted steel, top to bottom
 TR909_STEEL = GradientColorStops(
@@ -664,6 +671,7 @@ class Tr909Skin(JDXiSkin):
         screw=(128, 128, 124),
         screw_inset=11,
     )
+
 
 #: The TR-1000's colours that more than one part shares. They are an
 #: interpretation of the machine, not sampled from the hardware.
@@ -852,6 +860,7 @@ class Jupiter8Skin(JDXiSkin):
         screw_inset=11,
     )
 
+
 #: The red JD-Xi's body, across a cheek from its outer edge
 JDXI_RED_BODY = GradientColorStops(
     (
@@ -952,6 +961,7 @@ class WhiteJdxiSkin(JDXiSkin):
         screw_inset=11,
     )
 
+
 #: The Juno-106's matte slate panel, top to bottom
 JUNO_SLATE = GradientColorStops(
     (
@@ -984,6 +994,14 @@ class Juno106Skin(JDXiSkin):
     blue_bar = "#2F6FBE"
     #: The Juno prints its legends in white and grey, and keeps red for the
     #: bar behind a section's name. Red lettering is the JD-Xi's own mark.
+    #: A section's name is reversed out of the red bar, as on the panel.
+    #: red_bar rather than a pure red: it is the bar's own colour, sampled
+    #: from the machine and already used for the rule along the top.
+    panel_heading_background = red_bar
+    #: The Juno's second bar. On the machine it carries BANK and PATCH
+    #: NUMBER -- the part of the panel that is not the synth's parameters --
+    #: which is where Vocoder and Effects sit here.
+    panel_heading_background_alt = blue_bar
     panel_text = LIGHT_LETTERING.text
     chassis = Chassis(
         body="#2E3236", surface="#141618", surface_alt="#1E2226",
@@ -1021,7 +1039,6 @@ MINI_LCD = LcdPalette(
     text="#F4E6C8",
     text_dim="#A89878",
 )
-
 
 #: The Minimoog's black panel, top to bottom
 MINI_PANEL = GradientColorStops(
@@ -1087,7 +1104,6 @@ OLED_LCD = LcdPalette(
     text="#F2F5F7",
     text_dim="#8C949B",
 )
-
 
 #: The MC-101's matte black moulding, top to bottom
 MC101_BODY = GradientColorStops(
@@ -1193,6 +1209,7 @@ class Mc101Skin(JDXiSkin):
         """The colour step `index` is lit in: its group's, dimmer off the beat."""
         return self.step_colors[index % len(self.step_colors)]
 
+
 #: The MS-20 has no screen. The editor's display takes the white of the
 #: lettering printed on its black panel, on a cold dark ground.
 ICE_LCD = LcdPalette(
@@ -1202,7 +1219,6 @@ ICE_LCD = LcdPalette(
     text="#E6EEF0",
     text_dim="#8E9A9F",
 )
-
 
 #: The MS-20's matte black panel, top to bottom
 MS20_PANEL = GradientColorStops(
@@ -1281,6 +1297,7 @@ class Ms20Skin(JDXiSkin):
         ),
     )
 
+
 #: The SH-101 has no screen, only red LEDs over its sequencer and arpeggio
 #: keys; the editor's display takes those
 SH101_LED_LCD = LcdPalette(
@@ -1290,7 +1307,6 @@ SH101_LED_LCD = LcdPalette(
     text="#FF4E3A",
     text_dim="#A9321F",
 )
-
 
 #: The SH-101's dark slider panel, top to bottom; the same in every body
 SH101_PANEL = GradientColorStops(
@@ -1332,7 +1348,6 @@ class Sh101Skin(JDXiSkin):
     rim_width = 2
     lip = 3
 
-
     def __init__(self) -> None:
         body = QColor(self.body_color)
         self.chassis = Chassis(
@@ -1369,6 +1384,7 @@ class Sh101Skin(JDXiSkin):
             ),
             rim=rgba(body.darker(170)),
         )
+
 
 class Sh101RedSkin(Sh101Skin):
     """The SH-101 in red."""
@@ -1489,6 +1505,7 @@ class Arp2600Skin(JDXiSkin):
     #: The case's black base, under the panel
     rail = RailSpec(GradientFill(case_stops), line=case_shadow)
 
+
 #: The editor's skins, in the order they are offered; the default registry,
 #: which RackPanel and RackEars follow. Changing skin restyles the editor
 #: (see _restyle_application, the registry's listener).
@@ -1520,10 +1537,10 @@ REGISTRY = SkinRegistry(
 set_default_registry(REGISTRY)
 
 #: Every skin, by id, in the order they are offered (the registry's own dict)
-SKINS: Dict[str, JDXiSkin] = REGISTRY.skins
+SKINS: Dict[str, Skin] = REGISTRY.skins
 
 
-def skin_by_id(skin_id: Optional[str]) -> JDXiSkin:
+def skin_by_id(skin_id: Optional[str]) -> Skin:
     """
     The skin ``skin_id`` names, falling back to the default.
 
@@ -1533,16 +1550,16 @@ def skin_by_id(skin_id: Optional[str]) -> JDXiSkin:
     return REGISTRY.get(skin_id)
 
 
-def active_skin() -> JDXiSkin:
+def active_skin() -> Skin:
     """
     The skin everything is drawn with.
 
-    :return: JDXiSkin
+    :return: Skin
     """
     return REGISTRY.active()
 
 
-def set_active_skin(skin: "str | JDXiSkin", *, remember: bool = True) -> JDXiSkin:
+def set_active_skin(skin: "str | Skin", *, remember: bool = True) -> Skin:
     """
     Change the skin, and restyle the running application.
 
@@ -1588,8 +1605,11 @@ def _restyle_application(_skin: Optional[JDXiSkin] = None) -> None:
     from jdxi_editor.ui.style.editor_style import (
         CHASSIS_MARKER,
         PANEL_BASE,
+        PANEL_HEADING_ALT,
+        PANEL_HEADING_BASE,
         PANEL_MARKER,
         chassis_rules,
+        in_panel_heading_background_ink,
         in_panel_ink,
         panel_rules,
     )
@@ -1650,8 +1670,16 @@ def _restyle_application(_skin: Optional[JDXiSkin] = None) -> None:
                 elif isinstance(widget, RackPanel) and widget._pinned_skin is None:
                     widget.refresh_skin()
                 sheet = widget.styleSheet()
+                heading = widget.property(PANEL_HEADING_BASE)
                 base = widget.property(PANEL_BASE)
-                if base:
+                if heading is not None:
+                    # A section heading: the new skin's ink, on its bar
+                    widget.setStyleSheet(
+                        in_panel_heading_background_ink(
+                            heading, bool(widget.property(PANEL_HEADING_ALT))
+                        )
+                    )
+                elif base:
                     # A faceplate legend that letters itself: give it the
                     # same style again, in the new skin's ink
                     widget.setStyleSheet(in_panel_ink(base))
