@@ -1,6 +1,7 @@
 from typing import Union, Callable, Any
 
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QVBoxLayout
+from click import style
 
 from jdxi_editor.core.jdxi import JDXi
 from jdxi_editor.ui.style.editor_style import (
@@ -10,6 +11,7 @@ from jdxi_editor.ui.style.editor_style import (
 from jdxi_editor.ui.widgets.label_click import make_label_clickable
 from picoui.helpers.layout import create_layout_with_items
 from picoui.specs.widgets import ButtonSpec
+from picoui.widget.helper import create_button_from_spec
 
 # Fallback tooltips when not using ButtonSpec
 _TOOLTIP_MAP = {
@@ -88,14 +90,9 @@ def create_part_label(text: str, heading: bool = False) -> QLabel:
 
 def create_part_round_button(slot: Callable[[...], Any] | Any, tooltip: str) -> QPushButton:
     """Create round button per part"""
-    button = QPushButton()
-    button.setFixedSize(30, 30)
-    button.setCheckable(True)
+    from jdxi_editor.ui.style.factory import active_round_button_style
+    part_button_sec = ButtonSpec(tooltip=tooltip, size=30, checkable=True, style=active_round_button_style())
+    button = create_button_from_spec(part_button_sec)
     if slot is not None:
         button.clicked.connect(slot)
-
-    from jdxi_editor.ui.style.factory import active_round_button_style
-
-    button.setStyleSheet(active_round_button_style())
-    button.setToolTip(tooltip)
     return button

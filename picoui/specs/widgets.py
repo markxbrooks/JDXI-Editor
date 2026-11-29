@@ -44,6 +44,8 @@ class ButtonSpec:
     checkable: bool = True
     enabled: bool = True
     default: bool = True
+    size: int = 30
+    style: str = None
 
 
 @dataclass

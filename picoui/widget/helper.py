@@ -162,6 +162,12 @@ def create_button(label: Optional[str] = None,
             button.clicked.connect(spec.slot)
         if spec.default is not None:
             button.setDefault(spec.default)
+        if spec.style:
+            button.setStyleSheet(spec.style)
+        if spec.size:
+            button.setFixedSize(spec.size, spec.size)
+        if spec.checkable:
+            button.setCheckable(spec.checkable)
     return button
 
 
