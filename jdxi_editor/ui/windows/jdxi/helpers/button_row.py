@@ -1,7 +1,6 @@
 from typing import Union, Callable, Any
 
-from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QVBoxLayout
-from click import style
+from PySide6.QtWidgets import QLabel, QPushButton
 
 from jdxi_editor.core.jdxi import JDXi
 from jdxi_editor.ui.style.editor_style import (
