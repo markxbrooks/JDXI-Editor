@@ -176,10 +176,10 @@ class Effect1Param(AddressParameter):
         0x11, 32768, 32895, 0, 127, "Sets the output volume.", "Level"
     )
     EFX1_PARAM_1_FUZZ_LEVEL = ParameterSpec(
-        0x11, 32767, 32894, 0, 127, "Adjusts the volume." "Fuzz Level"
+        0x11, 32768, 32895, 0, 127, "Adjusts the volume.", "Fuzz Level"
     )
     EFX1_PARAM_1_DISTORTION_LEVEL = ParameterSpec(
-        0x11, 32768, 32895, 0, 127, "Adjusts the volume." "Distortion Level"
+        0x11, 32768, 32895, 0, 127, "Adjusts the volume.", "Distortion Level"
     )
     EFX1_PARAM_1_COMPRESSOR_THRESHOLD = ParameterSpec(
         0x11,
@@ -350,7 +350,8 @@ class Effect1Param(AddressParameter):
         32895,
         0,
         127,
-        "Adjusts the character of the ultra-high-frequency region",
+        "Character of the distortion's ultra-high frequencies",
+        "Distortion Presence",
     )
     EFX1_PARAM_32_FUZZ_PRESENCE = ParameterSpec(
         0x1D,
@@ -358,7 +359,8 @@ class Effect1Param(AddressParameter):
         32895,
         0,
         127,
-        "Adjusts the character of the ultra-high-frequency region",
+        "Character of the fuzz's ultra-high frequencies",
+        "Fuzz Presence",
     )
 
     @classmethod
@@ -524,28 +526,29 @@ class Effect2Param(AddressParameter):
         32869,
         0,
         1,
-        "[Rate] / [Note] Switch",
+        "Phaser rate as a speed or a note value",
+        "Rate/Note",
     )
     EFX2_PARAM_2 = ParameterSpec(0x15, 32768, 32895, 0, 127)
     EFX2_PARAM_2_FLANGER_RATE = ParameterSpec(
         0x15, 32768, 32895, 0, 127, "Frequency of modulation"
     )
     EFX2_PARAM_2_PHASER_RATE = ParameterSpec(
-        0x15, 32768, 32895, 0, 127, "Frequency of modulation"
+        0x15, 32768, 32895, 0, 127, "Speed the phaser sweeps at", "Phaser Rate"
     )
     EFX2_PARAM_3 = ParameterSpec(0x19, 32768, 32895, 0, 127)
     EFX2_PARAM_3_FLANGER_NOTE = ParameterSpec(
-        0x19, 32768, 32895, 0, 127, "Note used for modulation"
+        0x19, 32768, 32789, 0, 21, "Flanger sweep as a note value", "Flanger Note"
     )
     EFX2_PARAM_3_PHASER_NOTE = ParameterSpec(
-        0x19, 32768, 32895, 0, 127, "Note used for modulation"
+        0x19, 32768, 32789, 0, 21, "Phaser sweep as a note value", "Phaser Note"
     )
     EFX2_PARAM_4 = ParameterSpec(0x1D, 32768, 32895, 0, 127)
     EFX2_PARAM_4_FLANGER_DEPTH = ParameterSpec(
         0x1D, 32768, 32895, 0, 127, "Depth of modulation"
     )
     EFX2_PARAM_4_PHASER_DEPTH = ParameterSpec(
-        0x1D, 32768, 32895, 0, 127, "Depth of modulation"
+        0x1D, 32768, 32895, 0, 127, "How far the phaser sweeps", "Phaser Depth"
     )
     EFX2_PARAM_5 = ParameterSpec(0x21, 32768, 32895, 0, 127)
     EFX2_PARAM_5_FLANGER_FEEDBACK = ParameterSpec(
@@ -562,7 +565,71 @@ class Effect2Param(AddressParameter):
         32895,
         0,
         127,
-        "Proportion of the flanger sound that is returned to the input",
+        "Emphasis around the notches the phaser sweeps",
+        "Resonance",
+    )
+    # The Phaser's own members. They share the Flanger's addresses -- one
+    # slot means a different thing for each type -- but must be distinct
+    # values, or Python makes them aliases of the Flanger's and the Phaser's
+    # controls never reach the registry that incoming SysEx is applied to.
+    EFX2_PARAM_6_PHASER_MANUAL = ParameterSpec(
+        0x25, 32768, 32895, 0, 127, "Centre of the phaser's sweep.", "Phaser Manual"
+    )
+    EFX2_PARAM_7_PHASER_LEVEL = ParameterSpec(
+        0x29, 32768, 32895, 0, 127, "Output volume of the phaser.", "Phaser Level"
+    )
+    # Ring Mod, slots 1-4
+    EFX2_PARAM_1_RING_MOD_FREQUENCY = ParameterSpec(
+        0x11,
+        32768,
+        32895,
+        0,
+        127,
+        "Frequency the signal is multiplied by.",
+        "Frequency",
+    )
+    EFX2_PARAM_2_RING_MOD_SENS = ParameterSpec(
+        0x15,
+        32768,
+        32895,
+        0,
+        127,
+        "How far the input moves the frequency.",
+        "Sensitivity",
+    )
+    EFX2_PARAM_3_RING_MOD_BALANCE = ParameterSpec(
+        0x19, 32768, 32868, 0, 100, "Dry against ring-modulated signal.", "Balance"
+    )
+    EFX2_PARAM_4_RING_MOD_LEVEL = ParameterSpec(
+        0x1D,
+        32768,
+        32895,
+        0,
+        127,
+        "Output volume of the ring modulator.",
+        "Ring Mod Level",
+    )
+    # Slicer, slots 1-5
+    EFX2_PARAM_1_SLICER_TIMING_PATTERN = ParameterSpec(
+        0x11, 32768, 32783, 0, 15, "Which pattern the slicer cuts to.", "Timing Pattern"
+    )
+    EFX2_PARAM_2_SLICER_RATE = ParameterSpec(
+        0x15, 32768, 32789, 0, 21, "Length of one step of the pattern.", "Slicer Rate"
+    )
+    EFX2_PARAM_3_SLICER_ATTACK = ParameterSpec(
+        0x19, 32768, 32895, 0, 127, "How sharply each step begins.", "Attack Time"
+    )
+    EFX2_PARAM_4_SLICER_TRIGGER_LEVEL = ParameterSpec(
+        0x1D,
+        32768,
+        32895,
+        0,
+        127,
+        "Level a note must reach to restart the pattern.",
+        "Trigger Level",
+    )
+    EFX2_PARAM_5_SLICER_LEVEL = ParameterSpec(
+        0x21, 32768, 32895, 0, 127, "Output volume of the slicer.", "Slicer Level"
     )
     EFX2_PARAM_6 = ParameterSpec(0x25, 32768, 32895, 0, 127)
     EFX2_PARAM_6_FLANGER_MANUAL = ParameterSpec(
@@ -604,7 +671,6 @@ class Effect2Param(AddressParameter):
     EFX2_PARAM_24 = ParameterSpec(0x6D, 32768, 32895, 0, 127)
     EFX2_PARAM_25 = ParameterSpec(0x71, 32768, 32895, 0, 127)
     EFX2_PARAM_32 = ParameterSpec(0x0D, 32768, 32895, 0, 127)
-    EFX2_PARAM_32_PHASER_EFFECT_LEVEL = ParameterSpec(0x0D, 32768, 32895, 0, 127)
 
     @classmethod
     def get_address_by_name(cls, name: str) -> Optional[int]:
@@ -783,14 +849,6 @@ class DelayParam(AddressParameter):
         "Delay type: SINGLE or PAN.",
         "Delay Type",
     )
-    DELAY_PARAM_1 = ParameterSpec(
-        0x04,
-        32768,
-        32895,
-        0,
-        127,
-        "Delay Parameter 1 (4-byte signed).",
-    )
     DELAY_TIME_NOTE_MODE = ParameterSpec(
         0x08,
         32768,
@@ -799,14 +857,6 @@ class DelayParam(AddressParameter):
         1,
         "Time or Note mode for delay sync.",
         "Time/Note Mode",
-    )
-    DELAY_PARAM_2 = ParameterSpec(
-        0x08,
-        32768,
-        32895,
-        0,
-        127,
-        "Delay Parameter 2 (4-byte signed).",
     )
     DELAY_TIME_MS = ParameterSpec(
         0x0C,
@@ -954,9 +1004,7 @@ class DelayParam(AddressParameter):
                 "DELAY_LEVEL",
                 "DELAY_REVERB_SEND_LEVEL",
                 "DELAY_TYPE",
-                "DELAY_PARAM_1",
                 "DELAY_TIME_NOTE_MODE",
-                "DELAY_PARAM_2",
                 "DELAY_TIME_MS",
                 "DELAY_NOTE",
                 "DELAY_TAP_TIME",
@@ -1030,14 +1078,6 @@ class ReverbParam(AddressParameter):
         "Reverb type (Room 1/2, Stage 1/2, Hall 1/2).",
         "Reverb Type",
     )
-    REVERB_PARAM_1 = ParameterSpec(
-        0x03,
-        32768,
-        32895,
-        0,
-        127,
-        "Reverb Parameter 1 (4-byte signed).",
-    )
     REVERB_TIME = ParameterSpec(
         0x07,
         32768,
@@ -1047,14 +1087,6 @@ class ReverbParam(AddressParameter):
         "Reverb time (0-127).",
         "Reverb Time",
     )
-    REVERB_PARAM_2 = ParameterSpec(
-        0x07,
-        32768,
-        32895,
-        0,
-        127,
-        "Reverb Parameter 2 (4-byte signed).",
-    )
     REVERB_HF_DAMP = ParameterSpec(
         0x0B,
         32768,
@@ -1063,14 +1095,6 @@ class ReverbParam(AddressParameter):
         17,
         "High-frequency damp (200Hz … BYPASS).",
         "HF Damp",
-    )
-    REVERB_PARAM_3 = ParameterSpec(
-        0x0B,
-        32768,
-        32895,
-        0,
-        127,
-        "Reverb Parameter 3 (4-byte signed).",
     )
     REVERB_EFFECT_LEVEL = ParameterSpec(
         0x0F,
@@ -1170,11 +1194,8 @@ class ReverbParam(AddressParameter):
                 "REVERB_ON_OFF",
                 "REVERB_LEVEL",
                 "REVERB_TYPE",
-                "REVERB_PARAM_1",
                 "REVERB_TIME",
-                "REVERB_PARAM_2",
                 "REVERB_HF_DAMP",
-                "REVERB_PARAM_3",
                 "REVERB_EFFECT_LEVEL",
                 "REVERB_PARAM_24",
             },

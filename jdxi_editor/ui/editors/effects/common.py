@@ -195,22 +195,11 @@ class EffectsCommonEditor(BasicEditor):
             Effect2Param.EFX2_PARAM_16,
             Effect2Param.EFX2_PARAM_32,
         ]
-
-        distortion_request = [
-            "F0 41 10 00 00 00 0E 12 18 00 02 00 01 7F 32 32 01 00 40 00 40 00 40 00 40 00 00 00 00 08 00 05 00 08 00 06 0E 08 00 00 02 08 00 07 0F 08 00 00 00 08 00 00 00 08 00 00 00 08 00 00 00 08 00 00 00 08 00 00 00 08 00 00 00 08 00 00 00 08 00 00 00 08 00 00 00 08 00 00 00 08 00 00 00 08 00 00 00 08 00 00 00 08 00 00 00 08 00 00 00 08 00 00 00 08 00 00 00 08 00 00 00 08 00 00 00 08 00 00 00 08 00 00 00 08 00 00 00 08 00 00 00 08 00 00 00 08 00 00 00 08 00 00 00 08 00 00 00 50 F7"
-        ]
-
         self.midi_requests = [
             MidiRequests.PROGRAM_EFFECT1,
             MidiRequests.PROGRAM_EFFECT2,
             MidiRequests.PROGRAM_DELAY,
             MidiRequests.PROGRAM_REVERB,
-        ]
-        self.delay_params = None
-        self.efx2_additional_params = [
-            Effect2Param.EFX2_PARAM_1,
-            Effect2Param.EFX2_PARAM_2,
-            Effect2Param.EFX2_PARAM_32,
         ]
         self.setWindowTitle("Effects")
 
@@ -346,16 +335,6 @@ class EffectsCommonEditor(BasicEditor):
         self._apply_effect_tooltips()
 
         # Note: data_request() is called in showEvent() when editor is displayed
-
-    def showEvent(self, event: QShowEvent) -> None:
-        """Request current settings from the instrument when the editor is shown."""
-        super().showEvent(event)
-        if self.midi_helper:
-            log.message(
-                "Effects shown - requesting current settings from instrument",
-                scope=self.__class__.__name__,
-            )
-        self.data_request()
 
     def _apply_effect_tooltips(self) -> None:
         """Set tooltips for effect controls from EffectsData.effect_tooltips."""
@@ -830,8 +809,13 @@ class EffectsCommonEditor(BasicEditor):
                         vertical=False,
                     ),
                     SliderSpec(
-                        Effect2Param.EFX2_PARAM_32_PHASER_EFFECT_LEVEL,
-                        "Effect Level",
+                        Effect2Param.EFX2_PARAM_6_PHASER_MANUAL,
+                        "Manual",
+                        vertical=False,
+                    ),
+                    SliderSpec(
+                        Effect2Param.EFX2_PARAM_7_PHASER_LEVEL,
+                        "Level",
                         vertical=False,
                     ),
                 ],
@@ -841,14 +825,26 @@ class EffectsCommonEditor(BasicEditor):
             return WidgetLayoutSpec(
                 switches=[],
                 sliders=[
-                    SliderSpec(Effect2Param.EFX2_PARAM_1, "Frequency", vertical=False),
                     SliderSpec(
-                        Effect2Param.EFX2_PARAM_2, "Sensitivity", vertical=False
+                        Effect2Param.EFX2_PARAM_1_RING_MOD_FREQUENCY,
+                        "Frequency",
+                        vertical=False,
                     ),
                     SliderSpec(
-                        Effect2Param.EFX2_PARAM_3, "Balance [dry->wet]", vertical=False
+                        Effect2Param.EFX2_PARAM_2_RING_MOD_SENS,
+                        "Sensitivity",
+                        vertical=False,
                     ),
-                    SliderSpec(Effect2Param.EFX2_PARAM_4, "Level", vertical=False),
+                    SliderSpec(
+                        Effect2Param.EFX2_PARAM_3_RING_MOD_BALANCE,
+                        "Balance [dry->wet]",
+                        vertical=False,
+                    ),
+                    SliderSpec(
+                        Effect2Param.EFX2_PARAM_4_RING_MOD_LEVEL,
+                        "Level",
+                        vertical=False,
+                    ),
                 ],
                 combos=[],
             )
@@ -857,18 +853,30 @@ class EffectsCommonEditor(BasicEditor):
                 switches=[],
                 sliders=[
                     SliderSpec(
-                        Effect2Param.EFX2_PARAM_1, "Timing pattern", vertical=False
+                        Effect2Param.EFX2_PARAM_1_SLICER_TIMING_PATTERN,
+                        "Timing pattern",
+                        vertical=False,
                     ),
                     SliderSpec(
-                        Effect2Param.EFX2_PARAM_2, "Rate [Note]", vertical=False
+                        Effect2Param.EFX2_PARAM_2_SLICER_RATE,
+                        "Rate [Note]",
+                        vertical=False,
                     ),
                     SliderSpec(
-                        Effect2Param.EFX2_PARAM_3, "Attack Time", vertical=False
+                        Effect2Param.EFX2_PARAM_3_SLICER_ATTACK,
+                        "Attack Time",
+                        vertical=False,
                     ),
                     SliderSpec(
-                        Effect2Param.EFX2_PARAM_4, "Trigger Level", vertical=False
+                        Effect2Param.EFX2_PARAM_4_SLICER_TRIGGER_LEVEL,
+                        "Trigger Level",
+                        vertical=False,
                     ),
-                    SliderSpec(Effect2Param.EFX2_PARAM_5, "Level", vertical=False),
+                    SliderSpec(
+                        Effect2Param.EFX2_PARAM_5_SLICER_LEVEL,
+                        "Level",
+                        vertical=False,
+                    ),
                 ],
                 combos=[],
             )
