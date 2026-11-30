@@ -664,7 +664,7 @@ class JDXiWindow(QMainWindow):
             self.midi_in_indicator,
             QLabel("OUT:"),
             self.midi_out_indicator,
-            self.connection_label,
+            # self.connection_label,
         ]
         row = create_layout_with_items(row_widgets, vertical=False)
         return row
