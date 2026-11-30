@@ -4,6 +4,7 @@ from PySide6.QtWidgets import QButtonGroup, QLabel, QVBoxLayout, QWidget
 from jdxi_editor.core.jdxi import JDXi
 from jdxi_editor.core.synth.type import JDXiSynth
 from jdxi_editor.ui.windows.jdxi.helpers.button_row import create_button_row
+from picoui.helpers.layout import create_layout_with_items
 from picoui.specs.widgets import ButtonSpec
 from jdxi_editor.ui.style.editor_style import (
     panel_heading_background_ink,
@@ -21,16 +22,13 @@ def create_parts_container(
     on_select_synth,
 ):
     """Fill ``parts_container`` with the Parts Select buttons"""
-    parts_layout = QVBoxLayout(parts_container)
+
     # Fixed rather than the style's: the buttons have to end short of the
     # Program and Tone buttons beside them on every platform
-    parts_layout.setContentsMargins(11, 11, 14, 11)
-    parts_layout.setSpacing(3)
 
     parts_label = QLabel("Parts Select")
     panel_heading_background_ink(parts_label, JDXi.UI.Style.PARTS_SELECT)
     parts_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-    parts_layout.addWidget(parts_label)
 
     digital1_row, digital1_button = create_button_row(
         ButtonSpec(label="Digital Synth 1", slot=on_open_d1)
@@ -60,8 +58,16 @@ def create_parts_container(
         button_group.addButton(b)
     button_group.setExclusive(True)
 
-    for row in [digital1_row, digital2_row, drums_row, analog_row, arp_row]:
-        parts_layout.addLayout(row)
+    parts_layout = create_layout_with_items(vertical=True,
+                                            parent=parts_container,
+                                            margins=(11, 11, 14, 11),
+                                            spacing=3,
+                                            items=[parts_label,
+                                                   digital1_row,
+                                                   digital2_row,
+                                                   drums_row,
+                                                   analog_row,
+                                                   arp_row])
 
     parts_container.setStyleSheet(panel_rules())
 

@@ -47,8 +47,7 @@ def create_button_row(
         slot = spec.slot
         tooltip = spec.tooltip or _TOOLTIP_MAP.get(text, f"{text}: Click to open")
     else:
-        text = text_or_spec
-        tooltip = _TOOLTIP_MAP.get(text, f"{text}: Click to open")
+        raise TypeError(f"Should be a ButtonSpec, but is {type(text_or_spec)}")
 
     if not vertical:
         vertical = False
