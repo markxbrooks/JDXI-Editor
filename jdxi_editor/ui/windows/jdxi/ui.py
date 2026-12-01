@@ -53,6 +53,7 @@ class JDXiWindow(QMainWindow):
 
     def __init__(self):
         super().__init__()
+        self.image_label: QLabel | None= None
         self.digital_font_family = None
         self.editor_registry = None
         self.editors = []
@@ -124,11 +125,8 @@ class JDXiWindow(QMainWindow):
         central = QWidget()
         self.setCentralWidget(central)
 
-        layout = QVBoxLayout(central)
-        layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(0)
         self.faceplate = build_faceplate(self)
-        layout.addWidget(self.faceplate)
+        layout = create_layout_with_items(parent=central, vertical=True, margins=(0, 0, 0, 0), spacing=0, items=[self.faceplate])
 
         # --- Initialize current preset index
         self.current_preset_index = 0
