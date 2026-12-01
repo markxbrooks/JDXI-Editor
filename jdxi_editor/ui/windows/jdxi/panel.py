@@ -77,28 +77,43 @@ class InstrumentFaceplate(QWidget):
 
     def __init__(self, form: QWidget):
         super().__init__()
+        self.form = form
+        form.setParent(self)
         self.setObjectName("instrument_faceplate")
+        self._init_styling()
+        self.image_label = self.create_image_label()
+        self._init_hosts()
+        self._init_sequencer()
+        self.image_label.lower()
+
+    def _init_styling(self):
         # The legends inside take the skin's ink unless they letter themselves
         self.setStyleSheet(panel_rules())
         dimensions = JDXi.UI.Dimensions.INSTRUMENT
         self._panel_height = dimensions.PANEL_HEIGHT
         self.setFixedHeight(self._panel_height)
         self.setMinimumWidth(dimensions.WIDTH)
-        self.image_label = QLabel(self)
-        self.image_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.image_label.setScaledContents(True)
-        self.image_label.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
-        self.image_label.setPixmap(draw_instrument_pixmap())
-        self.form = form
-        form.setParent(self)
+
+    def _init_hosts(self):
+        form = self.form
         self.hosts = {name: _host(form, name) for name in HOSTS}
         #: each host's rectangle on the 1000 x 230 panel, as drawn in Designer
         self.designed = {name: QRect(host.geometry()) for name, host in self.hosts.items()}
-        sequencer = self.hosts["sequencer_host"]
-        self._step_grid = sequencer.findChild(QGridLayout, "step_grid")
         for host in self.hosts.values():
             host.installEventFilter(self)
-        self.image_label.lower()
+
+    def _init_sequencer(self):
+        sequencer = self.hosts["sequencer_host"]
+        self._step_grid = sequencer.findChild(QGridLayout, "step_grid")
+
+    def create_image_label(self):
+        """create image label"""
+        image_label = QLabel(self)
+        image_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        image_label.setScaledContents(True)
+        image_label.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
+        image_label.setPixmap(draw_instrument_pixmap())
+        return image_label
 
     def scaled(self, rect: QRect) -> QRect:
         """

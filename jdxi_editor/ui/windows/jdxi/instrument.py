@@ -143,6 +143,36 @@ from jdxi_editor.ui.windows.midi.debugger import MIDIDebugger
 from jdxi_editor.ui.windows.midi.monitor import MIDIMessageMonitor
 from jdxi_editor.ui.windows.patch.manager import PatchManager
 from jdxi_editor.utils.file import documentation_file_path, os_file_open
+from picoui.signals.signals_blocked import blocked_signals
+
+
+class EditorType:
+    MIDI_PLAYER = "midi_player"
+    PROGRAM = "program"
+    PRESET = "preset"
+    PATTERN = "pattern"
+    EFFECTS = "effects"
+    ARPEGGIATOR = "arpeggio"
+    DRUM_KIT = "drums"
+    ANALOG_SYNTH = "analog"
+    DIGITAL_SYNTH_2 = "digital2"
+    DIGITAL_SYNTH_1 = "digital1"
+    VOCAL_FX = "vocal_fx"
+
+    ALL = [
+            PROGRAM,
+            DIGITAL_SYNTH_1,
+            DIGITAL_SYNTH_2,
+            ANALOG_SYNTH,
+            DRUM_KIT,
+            ARPEGGIATOR,
+            ARPEGGIATOR,
+            EFFECTS,
+            VOCAL_FX,
+            PATTERN,
+            MIDI_PLAYER,
+        ]
+
 
 DOCUMENTATION_URL = "https://markxbrooks.github.io/JDXI-Editor/"
 
@@ -195,14 +225,14 @@ class JDXiInstrument(JDXiWindow):
         self._set_callbacks()
         self._init_preset_helpers()
         self.editor_registry = {
-            "vocal_fx": EditorConfig(
+            EditorType.VOCAL_FX: EditorConfig(
                 title="Vocal Effects",
                 editor_class=VocalFXEditor,
                 synth_type=JDXiSynth.VOCAL_FX,
                 midi_channel=MidiChannel.VOCAL_FX,
                 icon="mdi.microphone",
             ),
-            "digital1": EditorConfig(
+            EditorType.DIGITAL_SYNTH_1: EditorConfig(
                 title="Digital Synth 1",
                 editor_class=DigitalSynthEditor,
                 synth_type=JDXiSynth.DIGITAL_SYNTH_1,
@@ -210,7 +240,7 @@ class JDXiInstrument(JDXiWindow):
                 kwargs={"synth_number": 1},
                 icon="mdi.piano",
             ),
-            "digital2": EditorConfig(
+            EditorType.DIGITAL_SYNTH_2: EditorConfig(
                 title="Digital Synth 2",
                 editor_class=DigitalSynth2Editor,
                 synth_type=JDXiSynth.DIGITAL_SYNTH_2,
@@ -218,42 +248,42 @@ class JDXiInstrument(JDXiWindow):
                 kwargs={"synth_number": 2},
                 icon="mdi.piano",
             ),
-            "analog": EditorConfig(
+            EditorType.ANALOG_SYNTH: EditorConfig(
                 title="Analog Synth",
                 editor_class=AnalogSynthEditor,
                 synth_type=JDXiSynth.ANALOG_SYNTH,
                 midi_channel=MidiChannel.ANALOG_SYNTH,
                 icon="mdi.piano",
             ),
-            "drums": EditorConfig(
+            EditorType.DRUM_KIT: EditorConfig(
                 title="Drums",
                 editor_class=DrumCommonEditor,
                 synth_type=JDXiSynth.DRUM_KIT,
                 midi_channel=MidiChannel.DRUM_KIT,
                 icon="fa5s.drum",
             ),
-            "arpeggio": EditorConfig(
+            EditorType.ARPEGGIATOR: EditorConfig(
                 title="Arpeggiator",
                 editor_class=ArpeggioEditor,
                 icon="ph.music-notes-simple-bold",
             ),
-            "effects": EditorConfig(
+            EditorType.EFFECTS: EditorConfig(
                 title="Effects",
                 editor_class=EffectsCommonEditor,
                 icon="ri.sound-module-fill",
             ),
-            "pattern": EditorConfig(
+            EditorType.PATTERN: EditorConfig(
                 title="Pattern",
                 editor_class=PatternSequenceEditor,
                 icon="mdi.view-sequential-outline",
             ),
-            "preset": EditorConfig(
+            EditorType.PRESET: EditorConfig(
                 title="Preset", editor_class=PresetEditor, icon="mdi6.soundbar"
             ),
-            "program": EditorConfig(
+            EditorType.PROGRAM: EditorConfig(
                 title="Program", editor_class=ProgramEditor, icon="ri.speaker-line"
             ),
-            "midi_player": EditorConfig(
+            EditorType.MIDI_PLAYER: EditorConfig(
                 title="MIDI File", editor_class=MidiFilePlayer, icon="mdi.midi-port"
             ),
         }
@@ -896,29 +926,17 @@ class JDXiInstrument(JDXiWindow):
         """
         self.main_editor.hide()
         self.main_editor.setUpdatesEnabled(False)
-        self.main_editor.blockSignals(True)
         # Editor types opened at startup, in tab order. Not self.editors: that
         # holds the editor objects register_editor() adds while these open
-        startup_editors = [
-            "program",
-            "digital1",
-            "digital2",
-            "analog",
-            "drums",
-            "arpeggio",
-            "effects",
-            "vocal_fx",
-            "pattern",
-            "midi_player",
-        ]
+        startup_editors = EditorType.ALL
         for editor_type in startup_editors:
-            self.show_editor(editor_type)
+            with blocked_signals(editor_type):
+                self.show_editor(editor_type)
         self.main_editor.editor_tab_widget.setCurrentIndex(0)
-        self.main_editor.blockSignals(False)
         self.main_editor.setUpdatesEnabled(True)
         self.main_editor.show()
 
-    def show_editor(self, editor_type: str, **kwargs) -> None:
+    def show_editor(self, editor_type: str | EditorType, **kwargs) -> None:
         """
         Show editor of given type
 
@@ -1449,7 +1467,7 @@ class JDXiInstrument(JDXiWindow):
 
     def _show_program_editor(self, _) -> None:
         """Open the ProgramEditor when the digital digital is clicked."""
-        self.show_editor("program")
+        self.show_editor(EditorType.PROGRAM)
 
     def _show_about_help(self) -> None:
         """
@@ -1581,14 +1599,14 @@ class JDXiInstrument(JDXiWindow):
         # Get or create MIDI file editor
         self.midi_file_editor = self.get_existing_editor(MidiFilePlayer)
         if not self.midi_file_editor:
-            self.show_editor("midi_player")
+            self.show_editor(EditorType.MIDI_PLAYER)
             self.midi_file_editor = self.get_existing_editor(MidiFilePlayer)
         if not self.midi_file_editor:
             return
 
         self.midi_file_editor.parent = self
         self.midi_file_editor.midi_load_file_from_path(file_path)
-        self.show_editor("midi_player")
+        self.show_editor(EditorType.MIDI_PLAYER)
 
     def _clear_recent_files(self) -> None:
         """Clear all recent files."""
@@ -1607,12 +1625,12 @@ class JDXiInstrument(JDXiWindow):
         """
         self.midi_file_editor = self.get_existing_editor(MidiFilePlayer)
         if not self.midi_file_editor:
-            self.show_editor("midi_player")
+            self.show_editor(EditorType.MIDI_PLAYER)
         # Set parent so midi_load_file can access recent_files_manager
         if self.midi_file_editor:
             self.midi_file_editor.parent = self
         self.midi_file_editor.midi_load_file()
-        self.show_editor("midi_player")
+        self.show_editor(EditorType.MIDI_PLAYER)
 
     def _midi_file_save(self):
         """
@@ -1624,17 +1642,17 @@ class JDXiInstrument(JDXiWindow):
         """
         self.midi_file_editor = self.get_existing_editor(MidiFilePlayer)
         if not self.midi_file_editor:
-            self.show_editor("midi_player")
+            self.show_editor(EditorType.MIDI_PLAYER)
         self.midi_file_editor.midi_save_file()
-        self.show_editor("midi_player")
+        self.show_editor(EditorType.MIDI_PLAYER)
 
     def _midi_file_save_as(self):
         """Save the current MIDI file via file dialog."""
         self.midi_file_editor = self.get_existing_editor(MidiFilePlayer)
         if not self.midi_file_editor:
-            self.show_editor("midi_player")
+            self.show_editor(EditorType.MIDI_PLAYER)
         self.midi_file_editor.midi_save_file_as()
-        self.show_editor("midi_player")
+        self.show_editor(EditorType.MIDI_PLAYER)
 
     def _open_current_midi_as_pdf(self) -> None:
         """Export the current MIDI file to PDF and open it with the system default viewer."""

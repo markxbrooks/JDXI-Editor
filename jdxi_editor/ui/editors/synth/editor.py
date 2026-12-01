@@ -1162,3 +1162,6 @@ class SynthEditor(SynthBase):
         self, partial_number: int, filtered_data, successes, failures
     ):
         pass
+
+    def midi_load_file_from_path(self, file_path):
+        pass
