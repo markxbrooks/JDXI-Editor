@@ -126,7 +126,11 @@ class JDXiWindow(QMainWindow):
         self.setCentralWidget(central)
 
         self.faceplate = build_faceplate(self)
-        layout = create_layout_with_items(parent=central, vertical=True, margins=(0, 0, 0, 0), spacing=0, items=[self.faceplate])
+        layout = create_layout_with_items(parent=central,
+                                          vertical=True,
+                                          margins=(0, 0, 0, 0),
+                                          spacing=0,
+                                          items=[self.faceplate])
 
         # --- Initialize current preset index
         self.current_preset_index = 0
