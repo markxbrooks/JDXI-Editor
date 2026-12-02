@@ -25,7 +25,9 @@ import os
 import re
 from typing import Optional
 
-from decologr import Decologr as log
+from typing_extensions import LiteralString
+
+from decologr import Decologr as log, LogMixin
 from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtGui import QKeySequence, QPixmap, QShortcut, QShowEvent
 from PySide6.QtWidgets import QWidget
@@ -97,7 +99,7 @@ def get_editor_target(msb: int, umb: int) -> str:
     return JDXiSysExOffsetTemporaryToneUMB(umb).name
 
 
-class SynthEditor(SynthBase):
+class SynthEditor(SynthBase, LogMixin):
     """Base class for all editor windows"""
 
     parameter_received = Signal(list, int)  # address, value
@@ -146,16 +148,6 @@ class SynthEditor(SynthBase):
                     title, synth_type
                 )
             )
-        log.parameter(
-            scope=self.__class__.__name__,
-            message="Initialized:",
-            parameter=self.__class__.__name__,
-        )
-        log.parameter(
-            scope=self.__class__.__name__,
-            message="---> Using MIDI helper:",
-            parameter=midi_helper,
-        )
         # midi message bytes
         # To be over-ridden by subclasses
         # Set window flags: frameless window for editor (consistent with main instrument window)
@@ -927,9 +919,7 @@ class SynthEditor(SynthBase):
         :param basename: Filename without extension.
         :return: Absolute path to ``<basename>.png``.
         """
-        return resource_path(
-            os.path.join("resources", self.instrument_icon_folder, f"{basename}.png")
-        )
+        return self.instrument_image_resource_path(basename)
 
     def _resolve_icon_path(self, path: str) -> Optional[str]:
         """
@@ -1012,65 +1002,31 @@ class SynthEditor(SynthBase):
             if name == "jdxv":
                 paths_to_try.extend(self._name_image_paths(name))
                 if type_:
-                    paths_to_try.append(
-                        resource_path(
-                            os.path.join(
-                                "resources", self.instrument_icon_folder, f"{type_}.png"
-                            )
-                        )
-                    )
+                    self.append_instrument_path(paths_to_try, type_)
             # Special case: For piano family, prioritize piano.png over name-specific images
             # This ensures "JD Piano 1" matches piano.png instead of jd.png
             elif type_ == "piano":
                 # 1. Try piano.png first (family image)
-                paths_to_try.append(
-                    resource_path(
-                        os.path.join(
-                            "resources", self.instrument_icon_folder, f"{type_}.png"
-                        )
-                    )
-                )
+                self.append_instrument_path(paths_to_try, type_)
                 # 2. Then try specific name images as fallback (e.g., "jd.png")
                 paths_to_try.extend(self._name_image_paths(name))
             # Special case: For guitar family, prioritize strat.png over other images
             # This ensures guitar presets (179-184) match strat.png
             elif type_ == "guitar":
                 # 1. Try strat.png first
-                paths_to_try.append(
-                    resource_path(
-                        os.path.join(
-                            "resources", self.instrument_icon_folder, "strat.png"
-                        )
-                    )
-                )
+                type_ = "strat"
                 # 2. Then try specific name images as fallback
                 paths_to_try.extend(self._name_image_paths(name))
                 # 3. Finally try generic guitar.png as fallback
-                paths_to_try.append(
-                    resource_path(
-                        os.path.join(
-                            "resources", self.instrument_icon_folder, f"{type_}.png"
-                        )
-                    )
-                )
+                self.append_instrument_path(paths_to_try, type_)
             # Special case: For FM name synths, prioritize fm.png over family images
             # This ensures FM synths (155, 156, 237) match fm.png instead of bass.png or brass.png
             elif name == "fm":
                 # 1. Try fm.png first (name image)
-                paths_to_try.append(
-                    resource_path(
-                        os.path.join("resources", self.instrument_icon_folder, "fm.png")
-                    )
-                )
+                self.append_instrument_path(paths_to_try, "fm.png")
                 # 2. Then try generic type image as fallback (e.g., "bass.png", "brass.png")
                 if type_:
-                    paths_to_try.append(
-                        resource_path(
-                            os.path.join(
-                                "resources", self.instrument_icon_folder, f"{type_}.png"
-                            )
-                        )
-                    )
+                    self.append_instrument_path(paths_to_try, type_)
             else:
                 # Default behavior: Try specific name images first, then generic type image
                 # 1. Try specific name images (e.g., "tb.png", "tb-303.png")
@@ -1078,13 +1034,7 @@ class SynthEditor(SynthBase):
 
                 # 2. Try generic type image (e.g., "pad.png" if type_ is "pad")
                 if type_:
-                    paths_to_try.append(
-                        resource_path(
-                            os.path.join(
-                                "resources", self.instrument_icon_folder, f"{type_}.png"
-                            )
-                        )
-                    )
+                    self.append_instrument_path(paths_to_try, type_)
 
             log.debug(
                 scope=self.__class__.__name__,
@@ -1123,19 +1073,32 @@ class SynthEditor(SynthBase):
             log.error(traceback.format_exc())
             return False
 
+    def append_instrument_path(self, paths_to_try: list, type_: str):
+        paths_to_try.append(self.instrument_image_resource_path(type_))
+
+    def instrument_image_resource_path(self, type_: str) -> str:
+        return resource_path(
+            self.instrument_image(type_)
+        )
+
+    @property
+    def instrument_icon_resource_folder(self, ) -> str:
+        return os.path.join(
+            "resources", self.instrument_icon_folder
+        )
+
+    def instrument_image(self, type_: str) -> LiteralString | str:
+        return os.path.join(
+            self.instrument_icon_resource_folder, f"{type_}.png"
+        )
+
     def _fallback_to_default_image(self, reason: str):
         log.info(
             scope=self.__class__.__name__,
             message=f"{reason} Falling back to default image.",
         )
         try:
-            default_path = resource_path(
-                os.path.join(
-                    "resources",
-                    self.instrument_icon_folder,
-                    self.instrument_default_image,
-                )
-            )
+            default_path = self.instrument_image_resource_path(self.instrument_default_image)
             if not self.load_and_set_image(default_path):
                 log.error(
                     scope=self.__class__.__name__,

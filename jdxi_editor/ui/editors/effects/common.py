@@ -125,7 +125,9 @@ class EffectsCommonEditor(BasicEditor):
             controls=self.controls,
             param_registry=EffectParamRegistry(EFFECT_PARAM_TYPES),
             type_handler=EffectTypeHandler(
-                self.update_efx1_labels, self.update_efx2_labels
+                # The JD-Xi reporting its own type, not the user choosing one
+                lambda value: self.update_efx1_labels(value, quiet=True),
+                lambda value: self.update_efx2_labels(value, quiet=True),
             ),
         )
         self.EFX1_PARAMETERS = [
@@ -289,7 +291,10 @@ class EffectsCommonEditor(BasicEditor):
             efx1_type_ctrl.combo_box.currentIndexChanged.connect(
                 self.update_efx1_labels
             )
-            self.update_efx1_labels(efx1_type_ctrl.combo_box.currentIndex())
+            # Building the editor, not choosing an effect: send nothing
+            self.update_efx1_labels(
+                efx1_type_ctrl.combo_box.currentIndex(), quiet=True
+            )
         efx2_type_ctrl = self.controls.get(Effect2Param.EFX2_TYPE)
         if efx2_type_ctrl and hasattr(efx2_type_ctrl, "combo_box"):
             efx2_type_ctrl.combo_box.currentIndexChanged.connect(
@@ -302,7 +307,10 @@ class EffectsCommonEditor(BasicEditor):
                 if idx < len(EffectsData.efx2_type_values)
                 else idx
             )
-            self.update_efx2_labels(val)
+            self.update_efx2_labels(val, quiet=True)
+        from jdxi_editor.ui.editors.history import install_edit_history
+
+        install_edit_history(self)
         # Connect Flanger/Phaser rate-note switches to enable/disable Rate vs Note
         for switch_param, handler in [
             (
@@ -428,11 +436,12 @@ class EffectsCommonEditor(BasicEditor):
                 message=f"Failed to update phaser rate/note controls: {ex}",
             )
 
-    def update_efx1_labels(self, effect_type: int):
+    def update_efx1_labels(self, effect_type: int, quiet: bool = False):
         """
         Switch Effect 1 polymorphic stack to the page for the selected effect type.
 
         :param effect_type: int (0=Thru, 1=Distortion, 2=Fuzz, 3=Compressor, 4=Bit Crusher)
+        :param quiet: bool only switch the page; send nothing to the JD-Xi
         """
         log.message(
             scope=self.__class__.__name__,
@@ -446,12 +455,15 @@ class EffectsCommonEditor(BasicEditor):
                 scope=self.__class__.__name__,
                 message=f"Error switching EFX1 stack: {ex}",
             )
+        if not quiet:
+            self._start_effect_type("EFX1", effect_type)
 
-    def update_efx2_labels(self, effect_type: int):
+    def update_efx2_labels(self, effect_type: int, quiet: bool = False):
         """
         Switch Effect 2 polymorphic stack to the page for the selected effect type.
 
         :param effect_type: int - SysEx value (0, 5, 6, 7, 8) or combo index (0-4)
+        :param quiet: bool only switch the page; send nothing to the JD-Xi
         """
         # Map SysEx value (0,5,6,7,8) to stack index (0-4)
         if effect_type in EffectsData.efx2_type_values:
@@ -471,6 +483,60 @@ class EffectsCommonEditor(BasicEditor):
                 scope=self.__class__.__name__,
                 message=f"Error switching EFX2 stack: {ex}",
             )
+        if not quiet:
+            self._start_effect_type("EFX2", stack_index)
+
+    def _start_effect_type(self, block: str, effect_type: int) -> int:
+        """
+        Give a freshly chosen effect type enough to be heard.
+
+        Choosing a type tells the JD-Xi which effect to use and nothing else,
+        so on a program whose effect was never set every parameter of the new
+        type is 0 and the effect makes no sound. Only the controls that still
+        read 0 are given a starting value, so a type the user has already
+        dialled in is left exactly as it is, and the whole burst is one Undo
+        step -- picking "Flanger" should not take four presses to undo.
+
+        :param block: str "EFX1" or "EFX2"
+        :param effect_type: int the page's index
+        :return: int how many controls were given a value
+        """
+        starting = EffectsData.type_starting_values.get((block, effect_type))
+        if not starting:
+            return 0  # Thru, or a type with nothing that silences it
+        builder = (
+            self._build_effect1_layout_spec_for_type
+            if block == "EFX1"
+            else self._build_effect2_layout_spec_for_type
+        )
+        try:
+            spec = builder(effect_type)
+        except Exception as ex:
+            log.error(f"No page for {block} type {effect_type}: {ex}",
+                      scope=self.__class__.__name__)
+            return 0
+
+        history = getattr(self, "history", None)
+        if history is not None:
+            history.begin_group()
+        given = 0
+        try:
+            for group in list(spec.sliders or []) + list(spec.switches or []):
+                value = starting.get(getattr(group, "label", None))
+                widget = self.controls.get(getattr(group, "param", None))
+                if value is None or widget is None:
+                    continue
+                if widget.value():
+                    continue  # the user has set this one; leave it alone
+                widget.setValue(value)
+                given += 1
+        finally:
+            if history is not None:
+                history.end_group()
+        if given:
+            log.message(f"{block} type {effect_type}: {given} starting values sent",
+                        scope=self.__class__.__name__)
+        return given
 
     def _build_effect1_common_layout_spec(self) -> WidgetLayoutSpec:
         """Common Effect 1 controls (Type, Level, sends, Output Assign)."""
@@ -1070,6 +1136,10 @@ class EffectsCommonEditor(BasicEditor):
         self, param: AddressParameter, value: int, address: JDXiSysExAddress = None
     ):
         """Handle parameter value changes from UI controls."""
+        # As SynthBase does. This override replaced the base's version and
+        # left the recording out, so no change made in the Effects editor was
+        # an Undo step -- including the burst a new effect type writes.
+        self._record_edit(param, value)
         try:
             # Send MIDI message
             if not self.send_midi_parameter(param, value):

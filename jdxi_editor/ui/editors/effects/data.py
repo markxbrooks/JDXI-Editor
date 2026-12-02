@@ -142,6 +142,44 @@ class EffectsData:
     ]
 
     # Tooltips for effect controls (Phase 5 polish)
+    #: What a freshly chosen effect type is given, by block and type index.
+    #:
+    #: Choosing a type over MIDI tells the JD-Xi which effect to use and
+    #: nothing else: it loads no settings of its own, so on a program whose
+    #: effect was never set every parameter of the new type reads 0 --
+    #: balance fully dry, depth nothing, level nothing -- and the effect
+    #: cannot be heard at all. The user hears no change and concludes the
+    #: editor is broken.
+    #:
+    #: These are not a preset. Only the parameters whose zero is what
+    #: silences the effect are given a value -- level, balance, and the one
+    #: depth or drive that makes the effect do anything -- so that choosing a
+    #: type is audible and the rest is left for the user to dial in. They are
+    #: applied only where the control already reads 0, and only when the user
+    #: chose the type, never when the JD-Xi reported it.
+    #:
+    #: Keyed by display name, which is checked against each type's page by
+    #: tests/test_effects_starting_values.py.
+    type_starting_values = {
+        ("EFX1", 1): {"Level": 100, "Drive": 60},  # Distortion
+        ("EFX1", 2): {"Level": 100, "Drive": 60},  # Fuzz
+        ("EFX1", 3): {"Level": 100, "Threshold": 64},  # Compressor
+        ("EFX1", 4): {"Level": 100, "Sample Rate": 64, "Bit Depth": 64},  # Bit Crusher
+        ("EFX2", 1): {  # Flanger
+            "Level": 100,
+            "Depth": 60,
+            "Balance [dry->wet]": 50,
+            "Feedback (0=Chorus)": 40,
+        },
+        ("EFX2", 2): {"Level": 100, "Depth": 60, "Resonance": 40},  # Phaser
+        ("EFX2", 3): {  # Ring Mod
+            "Level": 100,
+            "Frequency": 64,
+            "Balance [dry->wet]": 50,
+        },
+        ("EFX2", 4): {"Level": 100, "Trigger Level": 64},  # Slicer
+    }
+
     effect_tooltips = {
         "EFX1_TYPE": "Effect 1 type: Thru, Distortion, Fuzz, Compressor, or Bit Crusher",
         "EFX1_LEVEL": "Effect 1 output level (0–127)",
