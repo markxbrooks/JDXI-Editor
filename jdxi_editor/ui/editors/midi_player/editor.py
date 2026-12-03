@@ -1090,7 +1090,7 @@ class MidiFilePlayer(SynthEditor):
         if self.midi_file and self.midi_file.midi_track_viewer:
             muted_channels = self.midi_file.midi_track_viewer.get_muted_channels()
             for channel, btn in mute_channel_buttons.items():
-                with blocked_signals(btb):
+                with blocked_signals(btn):
                     btn.setChecked(channel in muted_channels)
             self.mute_channels_group.set_soloed_channels(
                 set(self.midi_file.midi_track_viewer.soloed_channels)

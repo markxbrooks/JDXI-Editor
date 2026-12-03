@@ -10,7 +10,6 @@ from typing import Optional
 
 from picomidi import Channel
 from PySide6.QtWidgets import (
-    QComboBox,
     QDialog,
     QDialogButtonBox,
     QLabel,
@@ -31,7 +30,8 @@ from jdxi_editor.ui.widgets.combo_box.searchable_filterable import (
     SearchableFilterableComboBox,
 )
 from jdxi_editor.ui.widgets.midi.selection_info_bar import MidiSelectionInfoBar
-from picoui.helpers.layout import create_layout_with_items, create_form_layout, create_form_with_items
+from picoui.helpers.layout import create_layout_with_items, create_form_with_items
+from picoui.widget.helper import create_combo_box, create_combo
 
 # 0-based channel -> preset type to offer when the current program is not a preset
 DEFAULT_SOURCE_FOR_CHANNEL = {2: PresetSource.ANALOG, 9: PresetSource.DRUMS}
@@ -68,14 +68,9 @@ class ProgramChangeDialog(QDialog):
         self._bank = bank
         self._program = program
 
-        self.channel_combo = QComboBox()
-        for ch in range(Channel.TOTAL_CHANNELS):
-            self.channel_combo.addItem(f"Ch {ch + 1}", ch)
-        self.channel_combo.setCurrentIndex(channel)
+        self.channel_combo = create_combo(items=list(range(Channel.TOTAL_CHANNELS)), current_index=channel)
 
-        self.type_combo = QComboBox()
-        for source in PRESET_SOURCES:
-            self.type_combo.addItem(source.value, source)
+        self.type_combo = create_combo(items=list(PRESET_SOURCES))
 
         # The category row is only built when categories are given up front;
         # _populate() then narrows them to the chosen type
@@ -109,10 +104,17 @@ class ProgramChangeDialog(QDialog):
                                            items=[current, form, self.info_bar, buttons])
 
         self._select_current(channel, bank, program)
+        self.setup_connections()
+        self._update_info()
+
+    def setup_connections(self):
         self.type_combo.currentIndexChanged.connect(self._on_type_changed)
         self.channel_combo.currentIndexChanged.connect(self._update_info)
         self.preset_combo.valueChanged.connect(self._update_info)
-        self._update_info()
+
+    def create_channel_items(self):
+        for ch in range(Channel.TOTAL_CHANNELS):
+            self.channel_combo.addItem(f"Ch {ch + 1}", ch)
 
     def create_button_box(self) -> QDialogButtonBox:
         """create button box"""

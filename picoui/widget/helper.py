@@ -7,7 +7,7 @@ Qt widgets, allowing for consistent layout structures and streamlined
 UI initialization.
 """
 
-from typing import Callable, TypeVar, Optional
+from typing import Callable, TypeVar, Optional, Any
 
 import qtawesome as qta
 from PySide6 import QtCore, QtWidgets
@@ -287,17 +287,7 @@ def create_combo_box(
 ) -> QComboBox:
     """Create a combo box from arguments or from a ComboBoxSpec."""
     if spec is not None:
-        items = spec.items or []
-        slot = spec.slot
-        combo = QComboBox()
-        combo.addItems(items)
-        if spec.tooltip:
-            combo.setToolTip(spec.tooltip)
-        if slot is not None:
-            combo.currentTextChanged.connect(slot)
-        if spec.current_index is not None:
-            combo.setCurrentIndex(spec.current_index)
-        _attach_form_label(combo, spec.label)
+        combo = create_combo_from_spec(spec)
         return combo
     combo = QComboBox()
     if all_items_label is not None:
@@ -308,6 +298,30 @@ def create_combo_box(
         combo.addItems(items)
     if slot is not None:
         combo.currentTextChanged.connect(slot)
+    return combo
+
+
+def create_combo_from_spec(spec: ComboBoxSpec) -> QComboBox:
+    items = spec.items or []
+    slot = spec.slot
+    current_index = spec.current_index
+    tooltip = spec.tooltip
+    combo = create_combo(current_index, items, slot, tooltip)
+    return combo
+
+
+def create_combo(current_index: int | None, items: list | list[Any], slot: Callable[[...], Any] | None = None,
+                 tooltip: str = None) -> QComboBox:
+    """create combo"""
+    combo = QComboBox()
+    if items:
+        combo.addItems(items)
+    if tooltip:
+        combo.setToolTip(tooltip)
+    if slot:
+        combo.currentTextChanged.connect(slot)
+    if current_index:
+        combo.setCurrentIndex(current_index)
     return combo
 
 
