@@ -1,0 +1,1557 @@
+{
+  "schema_version": 1,
+  "manufacturer": "Roland",
+  "instrument": "JD-Xi",
+  "instrument_id": "roland-jdxi",
+  "preset_type": "digital",
+  "banks": [
+    {
+      "msb": 95,
+      "lsb": 64,
+      "presets": [
+        {
+          "id": "001",
+          "name": "JP8 Strings1",
+          "category": "Strings/Pad",
+          "program": 1
+        },
+        {
+          "id": "002",
+          "name": "Soft Pad 1",
+          "category": "Strings/Pad",
+          "program": 2
+        },
+        {
+          "id": "003",
+          "name": "JP8 Strings2",
+          "category": "Strings/Pad",
+          "program": 3
+        },
+        {
+          "id": "004",
+          "name": "JUNO Str 1",
+          "category": "Strings/Pad",
+          "program": 4
+        },
+        {
+          "id": "005",
+          "name": "Oct Strings",
+          "category": "Strings/Pad",
+          "program": 5
+        },
+        {
+          "id": "006",
+          "name": "Brite Str 1",
+          "category": "Strings/Pad",
+          "program": 6
+        },
+        {
+          "id": "007",
+          "name": "Boreal Pad",
+          "category": "Strings/Pad",
+          "program": 7
+        },
+        {
+          "id": "008",
+          "name": "JP8 Strings3",
+          "category": "Strings/Pad",
+          "program": 8
+        },
+        {
+          "id": "009",
+          "name": "JP8 Strings4",
+          "category": "Strings/Pad",
+          "program": 9
+        },
+        {
+          "id": "010",
+          "name": "Hollow Pad 1",
+          "category": "Strings/Pad",
+          "program": 10
+        },
+        {
+          "id": "011",
+          "name": "LFO Pad 1",
+          "category": "Strings/Pad",
+          "program": 11
+        },
+        {
+          "id": "012",
+          "name": "Hybrid Str",
+          "category": "Strings/Pad",
+          "program": 12
+        },
+        {
+          "id": "013",
+          "name": "Awakening 1",
+          "category": "Strings/Pad",
+          "program": 13
+        },
+        {
+          "id": "014",
+          "name": "Cincosoft 1",
+          "category": "Strings/Pad",
+          "program": 14
+        },
+        {
+          "id": "015",
+          "name": "Bright Pad 1",
+          "category": "Strings/Pad",
+          "program": 15
+        },
+        {
+          "id": "016",
+          "name": "Analog Str 1",
+          "category": "Strings/Pad",
+          "program": 16
+        },
+        {
+          "id": "017",
+          "name": "Soft ResoPd1",
+          "category": "Strings/Pad",
+          "program": 17
+        },
+        {
+          "id": "018",
+          "name": "HPF Poly 1",
+          "category": "Strings/Pad",
+          "program": 18
+        },
+        {
+          "id": "019",
+          "name": "BPF Poly",
+          "category": "Strings/Pad",
+          "program": 19
+        },
+        {
+          "id": "020",
+          "name": "Sweep Pad 1",
+          "category": "Strings/Pad",
+          "program": 20
+        },
+        {
+          "id": "021",
+          "name": "Soft Pad 2",
+          "category": "Strings/Pad",
+          "program": 21
+        },
+        {
+          "id": "022",
+          "name": "Sweep JD 1",
+          "category": "Strings/Pad",
+          "program": 22
+        },
+        {
+          "id": "023",
+          "name": "FltSweep Pd1",
+          "category": "Strings/Pad",
+          "program": 23
+        },
+        {
+          "id": "024",
+          "name": "HPF Pad",
+          "category": "Strings/Pad",
+          "program": 24
+        },
+        {
+          "id": "025",
+          "name": "HPF SweepPd1",
+          "category": "Strings/Pad",
+          "program": 25
+        },
+        {
+          "id": "026",
+          "name": "KOff Pad",
+          "category": "Strings/Pad",
+          "program": 26
+        },
+        {
+          "id": "027",
+          "name": "Sweep Pad 2",
+          "category": "Strings/Pad",
+          "program": 27
+        },
+        {
+          "id": "028",
+          "name": "TrnsSweepPad",
+          "category": "Strings/Pad",
+          "program": 28
+        },
+        {
+          "id": "029",
+          "name": "Revalation 1",
+          "category": "Strings/Pad",
+          "program": 29
+        },
+        {
+          "id": "030",
+          "name": "LFO CarvePd1",
+          "category": "Strings/Pad",
+          "program": 30
+        },
+        {
+          "id": "031",
+          "name": "RETROX 139 1",
+          "category": "Strings/Pad",
+          "program": 31
+        },
+        {
+          "id": "032",
+          "name": "LFO ResoPad1",
+          "category": "Strings/Pad",
+          "program": 32
+        },
+        {
+          "id": "033",
+          "name": "PLS Pad 1",
+          "category": "Strings/Pad",
+          "program": 33
+        },
+        {
+          "id": "034",
+          "name": "PLS Pad 2",
+          "category": "Strings/Pad",
+          "program": 34
+        },
+        {
+          "id": "035",
+          "name": "Trip 2 Mars1",
+          "category": "Strings/Pad",
+          "program": 35
+        },
+        {
+          "id": "036",
+          "name": "Reso S&H Pd1",
+          "category": "Strings/Pad",
+          "program": 36
+        },
+        {
+          "id": "037",
+          "name": "SideChainPd1",
+          "category": "Strings/Pad",
+          "program": 37
+        },
+        {
+          "id": "038",
+          "name": "PXZoon 1",
+          "category": "Strings/Pad",
+          "program": 38
+        },
+        {
+          "id": "039",
+          "name": "Psychoscilo1",
+          "category": "Strings/Pad",
+          "program": 39
+        },
+        {
+          "id": "040",
+          "name": "Fantasy 1",
+          "category": "Strings/Pad",
+          "program": 40
+        },
+        {
+          "id": "041",
+          "name": "D-50 Stack 1",
+          "category": "Strings/Pad",
+          "program": 41
+        },
+        {
+          "id": "042",
+          "name": "Organ Pad",
+          "category": "Strings/Pad",
+          "program": 42
+        },
+        {
+          "id": "043",
+          "name": "Bell Pad",
+          "category": "Strings/Pad",
+          "program": 43
+        },
+        {
+          "id": "044",
+          "name": "Dreaming 1",
+          "category": "Strings/Pad",
+          "program": 44
+        },
+        {
+          "id": "045",
+          "name": "Syn Sniper 1",
+          "category": "Strings/Pad",
+          "program": 45
+        },
+        {
+          "id": "046",
+          "name": "Strings 1",
+          "category": "Strings/Pad",
+          "program": 46
+        },
+        {
+          "id": "047",
+          "name": "D-50 Pizz 1",
+          "category": "Strings/Pad",
+          "program": 47
+        },
+        {
+          "id": "048",
+          "name": "Super Saw 1",
+          "category": "Lead",
+          "program": 48
+        },
+        {
+          "id": "049",
+          "name": "S-SawStacLd1",
+          "category": "Lead",
+          "program": 49
+        },
+        {
+          "id": "050",
+          "name": "Tekno Lead 1",
+          "category": "Lead",
+          "program": 50
+        },
+        {
+          "id": "051",
+          "name": "Tekno Lead 2",
+          "category": "Lead",
+          "program": 51
+        },
+        {
+          "id": "052",
+          "name": "Tekno Lead 3",
+          "category": "Lead",
+          "program": 52
+        },
+        {
+          "id": "053",
+          "name": "OSC-SyncLd 1",
+          "category": "Lead",
+          "program": 53
+        },
+        {
+          "id": "054",
+          "name": "WaveShapeLd1",
+          "category": "Lead",
+          "program": 54
+        },
+        {
+          "id": "055",
+          "name": "JD RingMod 1",
+          "category": "Lead",
+          "program": 55
+        },
+        {
+          "id": "056",
+          "name": "Buzz Lead 1",
+          "category": "Lead",
+          "program": 56
+        },
+        {
+          "id": "057",
+          "name": "Buzz Lead 2",
+          "category": "Lead",
+          "program": 57
+        },
+        {
+          "id": "058",
+          "name": "SawBuzz Ld 1",
+          "category": "Lead",
+          "program": 58
+        },
+        {
+          "id": "059",
+          "name": "Sqr Buzz Ld1",
+          "category": "Lead",
+          "program": 59
+        },
+        {
+          "id": "060",
+          "name": "Tekno Lead 4",
+          "category": "Lead",
+          "program": 60
+        },
+        {
+          "id": "061",
+          "name": "Dist Flt TB1",
+          "category": "Lead",
+          "program": 61
+        },
+        {
+          "id": "062",
+          "name": "Dist TB Sqr1",
+          "category": "Lead",
+          "program": 62
+        },
+        {
+          "id": "063",
+          "name": "Glideator 1",
+          "category": "Lead",
+          "program": 63
+        },
+        {
+          "id": "064",
+          "name": "Vintager 1",
+          "category": "Lead",
+          "program": 64
+        },
+        {
+          "id": "065",
+          "name": "Hover Lead 1",
+          "category": "Lead",
+          "program": 65
+        },
+        {
+          "id": "066",
+          "name": "Saw Lead 1",
+          "category": "Lead",
+          "program": 66
+        },
+        {
+          "id": "067",
+          "name": "Saw+Tri Lead",
+          "category": "Lead",
+          "program": 67
+        },
+        {
+          "id": "068",
+          "name": "PortaSaw Ld1",
+          "category": "Lead",
+          "program": 68
+        },
+        {
+          "id": "069",
+          "name": "Reso Saw Ld",
+          "category": "Lead",
+          "program": 69
+        },
+        {
+          "id": "070",
+          "name": "SawTrap Ld 1",
+          "category": "Lead",
+          "program": 70
+        },
+        {
+          "id": "071",
+          "name": "Fat GR Lead",
+          "category": "Lead",
+          "program": 71
+        },
+        {
+          "id": "072",
+          "name": "Pulstar Ld",
+          "category": "Lead",
+          "program": 72
+        },
+        {
+          "id": "073",
+          "name": "Slow Lead",
+          "category": "Lead",
+          "program": 73
+        },
+        {
+          "id": "074",
+          "name": "AnaVox Lead",
+          "category": "Lead",
+          "program": 74
+        },
+        {
+          "id": "075",
+          "name": "Square Ld 1",
+          "category": "Lead",
+          "program": 75
+        },
+        {
+          "id": "076",
+          "name": "Square Ld 2",
+          "category": "Lead",
+          "program": 76
+        },
+        {
+          "id": "077",
+          "name": "Sqr Lead 1",
+          "category": "Lead",
+          "program": 77
+        },
+        {
+          "id": "078",
+          "name": "Sqr Trap Ld1",
+          "category": "Lead",
+          "program": 78
+        },
+        {
+          "id": "079",
+          "name": "Sine Lead 1",
+          "category": "Lead",
+          "program": 79
+        },
+        {
+          "id": "080",
+          "name": "Tri Lead",
+          "category": "Lead",
+          "program": 80
+        },
+        {
+          "id": "081",
+          "name": "Tri Stac Ld1",
+          "category": "Lead",
+          "program": 81
+        },
+        {
+          "id": "082",
+          "name": "5th SawLead1",
+          "category": "Lead",
+          "program": 82
+        },
+        {
+          "id": "083",
+          "name": "Sweet 5th 1",
+          "category": "Lead",
+          "program": 83
+        },
+        {
+          "id": "084",
+          "name": "4th Syn Lead",
+          "category": "Lead",
+          "program": 84
+        },
+        {
+          "id": "085",
+          "name": "Maj Stack Ld",
+          "category": "Lead",
+          "program": 85
+        },
+        {
+          "id": "086",
+          "name": "MinStack Ld1",
+          "category": "Lead",
+          "program": 86
+        },
+        {
+          "id": "087",
+          "name": "Chubby Lead1",
+          "category": "Lead",
+          "program": 87
+        },
+        {
+          "id": "088",
+          "name": "CuttingLead1",
+          "category": "Lead",
+          "program": 88
+        },
+        {
+          "id": "089",
+          "name": "Seq Bass 1",
+          "category": "Bass",
+          "program": 89
+        },
+        {
+          "id": "090",
+          "name": "Reso Bass 1",
+          "category": "Bass",
+          "program": 90
+        },
+        {
+          "id": "091",
+          "name": "TB Bass 1",
+          "category": "Bass",
+          "program": 91
+        },
+        {
+          "id": "092",
+          "name": "106 Bass 1",
+          "category": "Bass",
+          "program": 92
+        },
+        {
+          "id": "093",
+          "name": "FilterEnvBs1",
+          "category": "Bass",
+          "program": 93
+        },
+        {
+          "id": "094",
+          "name": "JUNO Sqr Bs1",
+          "category": "Bass",
+          "program": 94
+        },
+        {
+          "id": "095",
+          "name": "Reso Bass 2",
+          "category": "Bass",
+          "program": 95
+        },
+        {
+          "id": "096",
+          "name": "JUNO Bass",
+          "category": "Bass",
+          "program": 96
+        },
+        {
+          "id": "097",
+          "name": "MG Bass 1",
+          "category": "Bass",
+          "program": 97
+        },
+        {
+          "id": "098",
+          "name": "106 Bass 3",
+          "category": "Bass",
+          "program": 98
+        },
+        {
+          "id": "099",
+          "name": "Reso Bass 3",
+          "category": "Bass",
+          "program": 99
+        },
+        {
+          "id": "100",
+          "name": "Detune Bs 1",
+          "category": "Bass",
+          "program": 100
+        },
+        {
+          "id": "101",
+          "name": "MKS-50 Bass1",
+          "category": "Bass",
+          "program": 101
+        },
+        {
+          "id": "102",
+          "name": "Sweep Bass",
+          "category": "Bass",
+          "program": 102
+        },
+        {
+          "id": "103",
+          "name": "MG Bass 2",
+          "category": "Bass",
+          "program": 103
+        },
+        {
+          "id": "104",
+          "name": "MG Bass 3",
+          "category": "Bass",
+          "program": 104
+        },
+        {
+          "id": "105",
+          "name": "ResRubber Bs",
+          "category": "Bass",
+          "program": 105
+        },
+        {
+          "id": "106",
+          "name": "R&B Bass 1",
+          "category": "Bass",
+          "program": 106
+        },
+        {
+          "id": "107",
+          "name": "Reso Bass 4",
+          "category": "Bass",
+          "program": 107
+        },
+        {
+          "id": "108",
+          "name": "Wide Bass 1",
+          "category": "Bass",
+          "program": 108
+        },
+        {
+          "id": "109",
+          "name": "Chow Bass 1",
+          "category": "Bass",
+          "program": 109
+        },
+        {
+          "id": "110",
+          "name": "Chow Bass 2",
+          "category": "Bass",
+          "program": 110
+        },
+        {
+          "id": "111",
+          "name": "SqrFilterBs1",
+          "category": "Bass",
+          "program": 111
+        },
+        {
+          "id": "112",
+          "name": "Reso Bass 5",
+          "category": "Bass",
+          "program": 112
+        },
+        {
+          "id": "113",
+          "name": "Syn Bass 1",
+          "category": "Bass",
+          "program": 113
+        },
+        {
+          "id": "114",
+          "name": "ResoSawSynBs",
+          "category": "Bass",
+          "program": 114
+        },
+        {
+          "id": "115",
+          "name": "Filter Bass1",
+          "category": "Bass",
+          "program": 115
+        },
+        {
+          "id": "116",
+          "name": "SeqFltEnvBs",
+          "category": "Bass",
+          "program": 116
+        },
+        {
+          "id": "117",
+          "name": "DnB Bass 1",
+          "category": "Bass",
+          "program": 117
+        },
+        {
+          "id": "118",
+          "name": "UnisonSynBs1",
+          "category": "Bass",
+          "program": 118
+        },
+        {
+          "id": "119",
+          "name": "Modular Bs",
+          "category": "Bass",
+          "program": 119
+        },
+        {
+          "id": "120",
+          "name": "Monster Bs 1",
+          "category": "Bass",
+          "program": 120
+        },
+        {
+          "id": "121",
+          "name": "Monster Bs 2",
+          "category": "Bass",
+          "program": 121
+        },
+        {
+          "id": "122",
+          "name": "Monster Bs 3",
+          "category": "Bass",
+          "program": 122
+        },
+        {
+          "id": "123",
+          "name": "Monster Bs 4",
+          "category": "Bass",
+          "program": 123
+        },
+        {
+          "id": "124",
+          "name": "Square Bs 1",
+          "category": "Bass",
+          "program": 124
+        },
+        {
+          "id": "125",
+          "name": "106 Bass 2",
+          "category": "Bass",
+          "program": 125
+        },
+        {
+          "id": "126",
+          "name": "5th Stac Bs1",
+          "category": "Bass",
+          "program": 126
+        },
+        {
+          "id": "127",
+          "name": "SqrStacSynBs",
+          "category": "Bass",
+          "program": 127
+        },
+        {
+          "id": "128",
+          "name": "MC-202 Bs",
+          "category": "Bass",
+          "program": 128
+        }
+      ]
+    },
+    {
+      "msb": 95,
+      "lsb": 65,
+      "presets": [
+        {
+          "id": "129",
+          "name": "TB Bass 2",
+          "category": "Bass",
+          "program": 1
+        },
+        {
+          "id": "130",
+          "name": "Square Bs 2",
+          "category": "Bass",
+          "program": 2
+        },
+        {
+          "id": "131",
+          "name": "SH-101 Bs",
+          "category": "Bass",
+          "program": 3
+        },
+        {
+          "id": "132",
+          "name": "R&B Bass 2",
+          "category": "Bass",
+          "program": 4
+        },
+        {
+          "id": "133",
+          "name": "MG Bass 4",
+          "category": "Bass",
+          "program": 5
+        },
+        {
+          "id": "134",
+          "name": "Seq Bass 2",
+          "category": "Bass",
+          "program": 6
+        },
+        {
+          "id": "135",
+          "name": "Tri Bass 1",
+          "category": "Bass",
+          "program": 7
+        },
+        {
+          "id": "136",
+          "name": "BPF Syn Bs 2",
+          "category": "Bass",
+          "program": 8
+        },
+        {
+          "id": "137",
+          "name": "BPF Syn Bs 1",
+          "category": "Bass",
+          "program": 9
+        },
+        {
+          "id": "138",
+          "name": "Low Bass 1",
+          "category": "Bass",
+          "program": 10
+        },
+        {
+          "id": "139",
+          "name": "Low Bass 2",
+          "category": "Bass",
+          "program": 11
+        },
+        {
+          "id": "140",
+          "name": "Kick Bass 1",
+          "category": "Bass",
+          "program": 12
+        },
+        {
+          "id": "141",
+          "name": "SinDetuneBs1",
+          "category": "Bass",
+          "program": 13
+        },
+        {
+          "id": "142",
+          "name": "Organ Bass 1",
+          "category": "Bass",
+          "program": 14
+        },
+        {
+          "id": "143",
+          "name": "Growl Bass 1",
+          "category": "Bass",
+          "program": 15
+        },
+        {
+          "id": "144",
+          "name": "Talking Bs 1",
+          "category": "Bass",
+          "program": 16
+        },
+        {
+          "id": "145",
+          "name": "LFO Bass 1",
+          "category": "Bass",
+          "program": 17
+        },
+        {
+          "id": "146",
+          "name": "LFO Bass 2",
+          "category": "Bass",
+          "program": 18
+        },
+        {
+          "id": "147",
+          "name": "Crack Bass",
+          "category": "Bass",
+          "program": 19
+        },
+        {
+          "id": "148",
+          "name": "Wobble Bs 1",
+          "category": "Bass",
+          "program": 20
+        },
+        {
+          "id": "149",
+          "name": "Wobble Bs 2",
+          "category": "Bass",
+          "program": 21
+        },
+        {
+          "id": "150",
+          "name": "Wobble Bs 3",
+          "category": "Bass",
+          "program": 22
+        },
+        {
+          "id": "151",
+          "name": "Wobble Bs 4",
+          "category": "Bass",
+          "program": 23
+        },
+        {
+          "id": "152",
+          "name": "SideChainBs1",
+          "category": "Bass",
+          "program": 24
+        },
+        {
+          "id": "153",
+          "name": "SideChainBs2",
+          "category": "Bass",
+          "program": 25
+        },
+        {
+          "id": "154",
+          "name": "House Bass 1",
+          "category": "Bass",
+          "program": 26
+        },
+        {
+          "id": "155",
+          "name": "FM Bass",
+          "category": "Bass",
+          "program": 27
+        },
+        {
+          "id": "156",
+          "name": "4Op FM Bass1",
+          "category": "Bass",
+          "program": 28
+        },
+        {
+          "id": "157",
+          "name": "Ac. Bass",
+          "category": "Bass",
+          "program": 29
+        },
+        {
+          "id": "158",
+          "name": "Fingerd Bs 1",
+          "category": "Bass",
+          "program": 30
+        },
+        {
+          "id": "159",
+          "name": "Picked Bass",
+          "category": "Bass",
+          "program": 31
+        },
+        {
+          "id": "160",
+          "name": "Fretless Bs",
+          "category": "Bass",
+          "program": 32
+        },
+        {
+          "id": "161",
+          "name": "Slap Bass 1",
+          "category": "Bass",
+          "program": 33
+        },
+        {
+          "id": "162",
+          "name": "JD Piano 1",
+          "category": "Keyboard",
+          "program": 34
+        },
+        {
+          "id": "163",
+          "name": "E. Grand 1",
+          "category": "Keyboard",
+          "program": 35
+        },
+        {
+          "id": "164",
+          "name": "Trem EP 1",
+          "category": "Keyboard",
+          "program": 36
+        },
+        {
+          "id": "165",
+          "name": "FM E. Piano 1",
+          "category": "Keyboard",
+          "program": 37
+        },
+        {
+          "id": "166",
+          "name": "FM E. Piano 2",
+          "category": "Keyboard",
+          "program": 38
+        },
+        {
+          "id": "167",
+          "name": "Vib Wurly 1",
+          "category": "Keyboard",
+          "program": 39
+        },
+        {
+          "id": "168",
+          "name": "Pulse Clav",
+          "category": "Keyboard",
+          "program": 40
+        },
+        {
+          "id": "169",
+          "name": "Clav",
+          "category": "Keyboard",
+          "program": 41
+        },
+        {
+          "id": "170",
+          "name": "70's E. Organ",
+          "category": "Keyboard",
+          "program": 42
+        },
+        {
+          "id": "171",
+          "name": "House Org 1",
+          "category": "Keyboard",
+          "program": 43
+        },
+        {
+          "id": "172",
+          "name": "House Org 2",
+          "category": "Keyboard",
+          "program": 44
+        },
+        {
+          "id": "173",
+          "name": "Bell 1",
+          "category": "Keyboard",
+          "program": 45
+        },
+        {
+          "id": "174",
+          "name": "Bell 2",
+          "category": "Keyboard",
+          "program": 46
+        },
+        {
+          "id": "175",
+          "name": "Organ Bell",
+          "category": "Keyboard",
+          "program": 47
+        },
+        {
+          "id": "176",
+          "name": "Vibraphone 1",
+          "category": "Keyboard",
+          "program": 48
+        },
+        {
+          "id": "177",
+          "name": "Steel Drum",
+          "category": "Keyboard",
+          "program": 49
+        },
+        {
+          "id": "178",
+          "name": "Harp 1",
+          "category": "Keyboard",
+          "program": 50
+        },
+        {
+          "id": "179",
+          "name": "Ac. Guitar",
+          "category": "Keyboard",
+          "program": 51
+        },
+        {
+          "id": "180",
+          "name": "Bright Strat",
+          "category": "Keyboard",
+          "program": 52
+        },
+        {
+          "id": "181",
+          "name": "Funk Guitar1",
+          "category": "Keyboard",
+          "program": 53
+        },
+        {
+          "id": "182",
+          "name": "Jazz Guitar",
+          "category": "Keyboard",
+          "program": 54
+        },
+        {
+          "id": "183",
+          "name": "Dist Guitar1",
+          "category": "Keyboard",
+          "program": 55
+        },
+        {
+          "id": "184",
+          "name": "D. Mute Gtr1",
+          "category": "Keyboard",
+          "program": 56
+        },
+        {
+          "id": "185",
+          "name": "E. Sitar",
+          "category": "Keyboard",
+          "program": 57
+        },
+        {
+          "id": "186",
+          "name": "Sitar Drone",
+          "category": "Keyboard",
+          "program": 58
+        },
+        {
+          "id": "187",
+          "name": "FX 1",
+          "category": "FX/Other",
+          "program": 59
+        },
+        {
+          "id": "188",
+          "name": "FX 2",
+          "category": "FX/Other",
+          "program": 60
+        },
+        {
+          "id": "189",
+          "name": "FX 3",
+          "category": "FX/Other",
+          "program": 61
+        },
+        {
+          "id": "190",
+          "name": "Tuned Winds1",
+          "category": "FX/Other",
+          "program": 62
+        },
+        {
+          "id": "191",
+          "name": "Bend Lead 1",
+          "category": "FX/Other",
+          "program": 63
+        },
+        {
+          "id": "192",
+          "name": "RiSER 1",
+          "category": "FX/Other",
+          "program": 64
+        },
+        {
+          "id": "193",
+          "name": "Rising SEQ 1",
+          "category": "FX/Other",
+          "program": 65
+        },
+        {
+          "id": "194",
+          "name": "Scream Saw",
+          "category": "FX/Other",
+          "program": 66
+        },
+        {
+          "id": "195",
+          "name": "Noise SEQ 1",
+          "category": "FX/Other",
+          "program": 67
+        },
+        {
+          "id": "196",
+          "name": "Syn Vox 1",
+          "category": "FX/Other",
+          "program": 68
+        },
+        {
+          "id": "197",
+          "name": "JD SoftVox",
+          "category": "FX/Other",
+          "program": 69
+        },
+        {
+          "id": "198",
+          "name": "Vox Pad",
+          "category": "FX/Other",
+          "program": 70
+        },
+        {
+          "id": "199",
+          "name": "VP-330 Chr",
+          "category": "FX/Other",
+          "program": 71
+        },
+        {
+          "id": "200",
+          "name": "Orch Hit",
+          "category": "FX/Other",
+          "program": 72
+        },
+        {
+          "id": "201",
+          "name": "Philly Hit",
+          "category": "FX/Other",
+          "program": 73
+        },
+        {
+          "id": "202",
+          "name": "House Hit",
+          "category": "FX/Other",
+          "program": 74
+        },
+        {
+          "id": "203",
+          "name": "O'Skool Hit1",
+          "category": "FX/Other",
+          "program": 75
+        },
+        {
+          "id": "204",
+          "name": "Punch Hit",
+          "category": "FX/Other",
+          "program": 76
+        },
+        {
+          "id": "205",
+          "name": "Tao Hit",
+          "category": "FX/Other",
+          "program": 77
+        },
+        {
+          "id": "206",
+          "name": "SEQ Saw 1",
+          "category": "Seq",
+          "program": 78
+        },
+        {
+          "id": "207",
+          "name": "SEQ Sqr",
+          "category": "Seq",
+          "program": 79
+        },
+        {
+          "id": "208",
+          "name": "SEQ Tri 1",
+          "category": "Seq",
+          "program": 80
+        },
+        {
+          "id": "209",
+          "name": "SEQ 1",
+          "category": "Seq",
+          "program": 81
+        },
+        {
+          "id": "210",
+          "name": "SEQ 2",
+          "category": "Seq",
+          "program": 82
+        },
+        {
+          "id": "211",
+          "name": "SEQ 3",
+          "category": "Seq",
+          "program": 83
+        },
+        {
+          "id": "212",
+          "name": "SEQ 4",
+          "category": "Seq",
+          "program": 84
+        },
+        {
+          "id": "213",
+          "name": "Sqr Reso Plk",
+          "category": "Seq",
+          "program": 85
+        },
+        {
+          "id": "214",
+          "name": "Pluck Synth1",
+          "category": "Seq",
+          "program": 86
+        },
+        {
+          "id": "215",
+          "name": "Paperclip 1",
+          "category": "Seq",
+          "program": 87
+        },
+        {
+          "id": "216",
+          "name": "Sonar Pluck1",
+          "category": "Seq",
+          "program": 88
+        },
+        {
+          "id": "217",
+          "name": "SqrTrapPlk 1",
+          "category": "Seq",
+          "program": 89
+        },
+        {
+          "id": "218",
+          "name": "TB Saw Seq 1",
+          "category": "Seq",
+          "program": 90
+        },
+        {
+          "id": "219",
+          "name": "TB Sqr Seq 1",
+          "category": "Seq",
+          "program": 91
+        },
+        {
+          "id": "220",
+          "name": "JUNO Key",
+          "category": "Seq",
+          "program": 92
+        },
+        {
+          "id": "221",
+          "name": "Analog Poly1",
+          "category": "Seq",
+          "program": 93
+        },
+        {
+          "id": "222",
+          "name": "Analog Poly2",
+          "category": "Seq",
+          "program": 94
+        },
+        {
+          "id": "223",
+          "name": "Analog Poly3",
+          "category": "Seq",
+          "program": 95
+        },
+        {
+          "id": "224",
+          "name": "Analog Poly4",
+          "category": "Seq",
+          "program": 96
+        },
+        {
+          "id": "225",
+          "name": "JUNO Octavr1",
+          "category": "Seq",
+          "program": 97
+        },
+        {
+          "id": "226",
+          "name": "EDM Synth 1",
+          "category": "Seq",
+          "program": 98
+        },
+        {
+          "id": "227",
+          "name": "Super Saw 2",
+          "category": "Seq",
+          "program": 99
+        },
+        {
+          "id": "228",
+          "name": "S-Saw Poly",
+          "category": "Seq",
+          "program": 100
+        },
+        {
+          "id": "229",
+          "name": "Trance Key 1",
+          "category": "Seq",
+          "program": 101
+        },
+        {
+          "id": "230",
+          "name": "S-Saw Pad 1",
+          "category": "Seq",
+          "program": 102
+        },
+        {
+          "id": "231",
+          "name": "7th Stac Syn",
+          "category": "Seq",
+          "program": 103
+        },
+        {
+          "id": "232",
+          "name": "S-SawStc Syn",
+          "category": "Seq",
+          "program": 104
+        },
+        {
+          "id": "233",
+          "name": "Trance Key 2",
+          "category": "Seq",
+          "program": 105
+        },
+        {
+          "id": "234",
+          "name": "Analog Brass",
+          "category": "Brass",
+          "program": 106
+        },
+        {
+          "id": "235",
+          "name": "Reso Brass",
+          "category": "Brass",
+          "program": 107
+        },
+        {
+          "id": "236",
+          "name": "Soft Brass 1",
+          "category": "Brass",
+          "program": 108
+        },
+        {
+          "id": "237",
+          "name": "FM Brass",
+          "category": "Brass",
+          "program": 109
+        },
+        {
+          "id": "238",
+          "name": "Syn Brass 1",
+          "category": "Brass",
+          "program": 110
+        },
+        {
+          "id": "239",
+          "name": "Syn Brass 2",
+          "category": "Brass",
+          "program": 111
+        },
+        {
+          "id": "240",
+          "name": "JP8 Brass",
+          "category": "Brass",
+          "program": 112
+        },
+        {
+          "id": "241",
+          "name": "Soft SynBrs1",
+          "category": "Brass",
+          "program": 113
+        },
+        {
+          "id": "242",
+          "name": "Soft SynBrs2",
+          "category": "Brass",
+          "program": 114
+        },
+        {
+          "id": "243",
+          "name": "EpicSlow Brs",
+          "category": "Brass",
+          "program": 115
+        },
+        {
+          "id": "244",
+          "name": "JUNO Brass",
+          "category": "Brass",
+          "program": 116
+        },
+        {
+          "id": "245",
+          "name": "Poly Brass",
+          "category": "Brass",
+          "program": 117
+        },
+        {
+          "id": "246",
+          "name": "Voc:Ensemble",
+          "category": "FX/Other",
+          "program": 118
+        },
+        {
+          "id": "247",
+          "name": "Voc:5thStack",
+          "category": "FX/Other",
+          "program": 119
+        },
+        {
+          "id": "248",
+          "name": "Voc:Robot",
+          "category": "FX/Other",
+          "program": 120
+        },
+        {
+          "id": "249",
+          "name": "Voc:Saw",
+          "category": "FX/Other",
+          "program": 121
+        },
+        {
+          "id": "250",
+          "name": "Voc:Sqr",
+          "category": "FX/Other",
+          "program": 122
+        },
+        {
+          "id": "251",
+          "name": "Voc:Rise Up",
+          "category": "FX/Other",
+          "program": 123
+        },
+        {
+          "id": "252",
+          "name": "Voc:Auto Vib",
+          "category": "FX/Other",
+          "program": 124
+        },
+        {
+          "id": "253",
+          "name": "Voc:PitchEnv",
+          "category": "FX/Other",
+          "program": 125
+        },
+        {
+          "id": "254",
+          "name": "Voc:VP-330",
+          "category": "FX/Other",
+          "program": 126
+        },
+        {
+          "id": "255",
+          "name": "Voc:Noise",
+          "category": "FX/Other",
+          "program": 127
+        },
+        {
+          "id": "256",
+          "name": "Init Tone",
+          "category": "FX/Other",
+          "program": 128
+        }
+      ]
+    }
+  ]
+}

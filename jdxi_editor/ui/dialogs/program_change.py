@@ -8,6 +8,7 @@ Edit a program change in a MIDI file: choose the channel, the synth type
 
 from typing import Optional
 
+from picomidi import Channel
 from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
@@ -31,7 +32,6 @@ from jdxi_editor.ui.widgets.combo_box.searchable_filterable import (
     SearchableFilterableComboBox,
 )
 from jdxi_editor.ui.widgets.midi.selection_info_bar import MidiSelectionInfoBar
-from picomidi import Channel
 
 # 0-based channel -> preset type to offer when the current program is not a preset
 DEFAULT_SOURCE_FOR_CHANNEL = {2: PresetSource.ANALOG, 9: PresetSource.DRUMS}
@@ -96,9 +96,7 @@ class ProgramChangeDialog(QDialog):
             search_placeholder="Search presets...",
         )
         self.info_bar = MidiSelectionInfoBar()
-        current = QLabel(
-            f"Current: CC#0 {bank.msb} · CC#32 {bank.lsb} · PC {program}"
-        )
+        current = QLabel(f"Current: CC#0 {bank.msb} · CC#32 {bank.lsb} · PC {program}")
 
         form = QFormLayout()
         form.addRow("Channel", self.channel_combo)
@@ -130,8 +128,7 @@ class ProgramChangeDialog(QDialog):
         self._presets = load_presets(source)
         options = [f"{p.id} - {p.name}" for p in self._presets]
         category_of = {
-            option: preset.category
-            for option, preset in zip(options, self._presets)
+            option: preset.category for option, preset in zip(options, self._presets)
         }
         categories = sorted({c for c in category_of.values() if c})
         self.preset_combo.set_options(
@@ -147,7 +144,7 @@ class ProgramChangeDialog(QDialog):
         wire = (bank.msb, bank.lsb, program)
         for source in PRESET_SOURCES:
             for index, preset in enumerate(load_presets(source)):
-                if preset.midi_address == wire:
+                if preset.address.midi_address == wire:
                     self.type_combo.setCurrentIndex(list(PRESET_SOURCES).index(source))
                     self._populate(source)
                     self.preset_combo.setValue(index)

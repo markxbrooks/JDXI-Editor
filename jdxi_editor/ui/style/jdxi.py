@@ -1492,6 +1492,18 @@ class JDXiUIStyle:
                 font-weight: bold;
             """
 
+    LABEL_DIGITAL_SYNTH_PART_BIG = f"""
+                            font-size: 16px;
+                            font-weight: bold;
+                            color: {ACCENT};
+                        """
+
+    LABEL_ANALOG_SYNTH_PART_BIG = f"""
+                            font-size: 16px;
+                            font-weight: bold;
+                            color: {ACCENT_ANALOG};
+                        """
+
     DRUM_GROUP = f"""
                 QGroupBox {{
                 font-family: {FONT_FAMILY};

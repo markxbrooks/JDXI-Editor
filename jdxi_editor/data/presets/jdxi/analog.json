@@ -1,0 +1,399 @@
+{
+  "schema_version": 1,
+  "manufacturer": "Roland",
+  "instrument": "JD-Xi",
+  "instrument_id": "roland-jdxi",
+  "preset_type": "analog",
+  "banks": [
+    {
+      "msb": 94,
+      "lsb": 64,
+      "presets": [
+        {
+          "id": "001",
+          "name": "Toxic Bass 1",
+          "category": "Bass",
+          "program": 1
+        },
+        {
+          "id": "002",
+          "name": "Sub Bass 1",
+          "category": "Bass",
+          "program": 2
+        },
+        {
+          "id": "003",
+          "name": "Backwards 1",
+          "category": "Bass",
+          "program": 3
+        },
+        {
+          "id": "004",
+          "name": "Fat as That1",
+          "category": "Bass",
+          "program": 4
+        },
+        {
+          "id": "005",
+          "name": "Saw+Sub Bs 1",
+          "category": "Bass",
+          "program": 5
+        },
+        {
+          "id": "006",
+          "name": "Saw Bass 1",
+          "category": "Bass",
+          "program": 6
+        },
+        {
+          "id": "007",
+          "name": "Pulse Bass 1",
+          "category": "Bass",
+          "program": 7
+        },
+        {
+          "id": "008",
+          "name": "ResoSaw Bs 1",
+          "category": "Bass",
+          "program": 8
+        },
+        {
+          "id": "009",
+          "name": "ResoSaw Bs 2",
+          "category": "Bass",
+          "program": 9
+        },
+        {
+          "id": "010",
+          "name": "AcidSaw SEQ1",
+          "category": "Bass",
+          "program": 10
+        },
+        {
+          "id": "011",
+          "name": "Psy Bass 1",
+          "category": "Bass",
+          "program": 11
+        },
+        {
+          "id": "012",
+          "name": "Dist TB Bs 1",
+          "category": "Bass",
+          "program": 12
+        },
+        {
+          "id": "013",
+          "name": "Sqr Bass 1",
+          "category": "Bass",
+          "program": 13
+        },
+        {
+          "id": "014",
+          "name": "Tri Bass 1",
+          "category": "Bass",
+          "program": 14
+        },
+        {
+          "id": "015",
+          "name": "Snake Glide1",
+          "category": "Bass",
+          "program": 15
+        },
+        {
+          "id": "016",
+          "name": "Soft Bass 1",
+          "category": "Bass",
+          "program": 16
+        },
+        {
+          "id": "017",
+          "name": "Tear Drop 1",
+          "category": "Bass",
+          "program": 17
+        },
+        {
+          "id": "018",
+          "name": "Slo worn 1",
+          "category": "Bass",
+          "program": 18
+        },
+        {
+          "id": "019",
+          "name": "Dist LFO Bs1",
+          "category": "Bass",
+          "program": 19
+        },
+        {
+          "id": "020",
+          "name": "ResoPulseBs1",
+          "category": "Bass",
+          "program": 20
+        },
+        {
+          "id": "021",
+          "name": "Squelchy 1",
+          "category": "Bass",
+          "program": 21
+        },
+        {
+          "id": "022",
+          "name": "DnB Wobbler1",
+          "category": "Bass",
+          "program": 22
+        },
+        {
+          "id": "023",
+          "name": "OffBeat Wob1",
+          "category": "Bass",
+          "program": 23
+        },
+        {
+          "id": "024",
+          "name": "Chilled Wob",
+          "category": "Bass",
+          "program": 24
+        },
+        {
+          "id": "025",
+          "name": "Bouncy Bass1",
+          "category": "Bass",
+          "program": 25
+        },
+        {
+          "id": "026",
+          "name": "PulseOfLife1",
+          "category": "Bass",
+          "program": 26
+        },
+        {
+          "id": "027",
+          "name": "PWM Base 1",
+          "category": "Bass",
+          "program": 27
+        },
+        {
+          "id": "028",
+          "name": "Pumper Bass1",
+          "category": "Bass",
+          "program": 28
+        },
+        {
+          "id": "029",
+          "name": "ClickerBass1",
+          "category": "Bass",
+          "program": 29
+        },
+        {
+          "id": "030",
+          "name": "Psy Bass 2",
+          "category": "Bass",
+          "program": 30
+        },
+        {
+          "id": "031",
+          "name": "HooverSuprt1",
+          "category": "Bass",
+          "program": 31
+        },
+        {
+          "id": "032",
+          "name": "Celoclip 1",
+          "category": "Lead",
+          "program": 32
+        },
+        {
+          "id": "033",
+          "name": "Tri Fall Bs1",
+          "category": "Lead",
+          "program": 33
+        },
+        {
+          "id": "034",
+          "name": "808 Bass 1",
+          "category": "Bass",
+          "program": 34
+        },
+        {
+          "id": "035",
+          "name": "House Bass 1",
+          "category": "Bass",
+          "program": 35
+        },
+        {
+          "id": "036",
+          "name": "Psy Bass 3",
+          "category": "Bass",
+          "program": 36
+        },
+        {
+          "id": "037",
+          "name": "Reel 1",
+          "category": "Lead",
+          "program": 37
+        },
+        {
+          "id": "038",
+          "name": "PortaSaw Ld1",
+          "category": "Lead",
+          "program": 38
+        },
+        {
+          "id": "039",
+          "name": "Porta Lead 1",
+          "category": "Lead",
+          "program": 39
+        },
+        {
+          "id": "040",
+          "name": "Analog Tp 1",
+          "category": "Lead",
+          "program": 40
+        },
+        {
+          "id": "041",
+          "name": "Tri Lead 1",
+          "category": "Lead",
+          "program": 41
+        },
+        {
+          "id": "042",
+          "name": "Sine Lead 1",
+          "category": "Lead",
+          "program": 42
+        },
+        {
+          "id": "043",
+          "name": "Saw Buzz 1",
+          "category": "Lead",
+          "program": 43
+        },
+        {
+          "id": "044",
+          "name": "Buzz Saw Ld1",
+          "category": "Lead",
+          "program": 44
+        },
+        {
+          "id": "045",
+          "name": "Laser Lead 1",
+          "category": "Lead",
+          "program": 45
+        },
+        {
+          "id": "046",
+          "name": "Saw & Per 1",
+          "category": "Lead",
+          "program": 46
+        },
+        {
+          "id": "047",
+          "name": "Insect 1",
+          "category": "FX",
+          "program": 47
+        },
+        {
+          "id": "048",
+          "name": "Sqr SEQ 1",
+          "category": "FX",
+          "program": 48
+        },
+        {
+          "id": "049",
+          "name": "ZipPhase 1",
+          "category": "FX",
+          "program": 49
+        },
+        {
+          "id": "050",
+          "name": "Stinger 1",
+          "category": "FX",
+          "program": 50
+        },
+        {
+          "id": "051",
+          "name": "3 Oh 3",
+          "category": "FX",
+          "program": 51
+        },
+        {
+          "id": "052",
+          "name": "Sus Zap 1",
+          "category": "FX",
+          "program": 52
+        },
+        {
+          "id": "053",
+          "name": "Bowouch 1",
+          "category": "FX",
+          "program": 53
+        },
+        {
+          "id": "054",
+          "name": "Resocut 1",
+          "category": "FX",
+          "program": 54
+        },
+        {
+          "id": "055",
+          "name": "LFO FX",
+          "category": "FX",
+          "program": 55
+        },
+        {
+          "id": "056",
+          "name": "Fall Synth 1",
+          "category": "Synth",
+          "program": 56
+        },
+        {
+          "id": "057",
+          "name": "Twister 1",
+          "category": "FX",
+          "program": 57
+        },
+        {
+          "id": "058",
+          "name": "Analog Kick1",
+          "category": "Percussion/Drums",
+          "program": 58
+        },
+        {
+          "id": "059",
+          "name": "Zippers 1",
+          "category": "Percussion/Drums",
+          "program": 59
+        },
+        {
+          "id": "060",
+          "name": "Zippers 2",
+          "category": "FX",
+          "program": 60
+        },
+        {
+          "id": "061",
+          "name": "Zippers 3",
+          "category": "Percussion/Drums",
+          "program": 61
+        },
+        {
+          "id": "062",
+          "name": "Siren Hell 1",
+          "category": "FX",
+          "program": 62
+        },
+        {
+          "id": "063",
+          "name": "SirenFX/Mod1",
+          "category": "FX",
+          "program": 63
+        },
+        {
+          "id": "064",
+          "name": "Init Tone",
+          "category": "Init",
+          "program": 64
+        }
+      ]
+    }
+  ]
+}

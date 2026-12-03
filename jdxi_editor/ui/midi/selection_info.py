@@ -52,8 +52,8 @@ class MidiWireInfo:
         """Build wire info from a channel + preset selection."""
         return cls(
             channel=selection.channel,
-            bank=selection.preset.bank,
-            program=selection.preset.program,
+            bank=selection.preset.address.bank,
+            program=selection.preset.address.program,
         )
 
 
@@ -143,10 +143,7 @@ def resolve_tone_midi(
     :param preset_list: Digital/Analog/Drum LIST or PROGRAM_CHANGE data
     :param channel: 0-based MIDI channel for the synth part
     """
-    from jdxi_editor.ui.editors.helpers.preset import (
-        get_preset_parameter_value,
-        preset_to_jdxi_bank_pc,
-    )
+    from jdxi_editor.ui.preset.model import get_preset
 
     try:
         preset_id_int = int(str(preset_id).strip())
@@ -155,24 +152,13 @@ def resolve_tone_midi(
     if preset_id_int < 1:
         return None
 
-    program_number = str(preset_id_int).zfill(3)
-    msb = get_preset_parameter_value("msb", program_number, preset_list)
-    lsb = get_preset_parameter_value("lsb", program_number, preset_list)
-    pc = get_preset_parameter_value("pc", program_number, preset_list)
-    if msb is None or lsb is None or pc is None:
-        return None
-
-    bank_msb, bank_lsb, midi_pc = preset_to_jdxi_bank_pc(msb, lsb, pc)
-    try:
-        bank = Bank(msb=bank_msb, lsb=bank_lsb)
-    except ValueError:
-        # A preset list with an out-of-range bank shows no MIDI info for that
-        # preset rather than stopping the editor from opening.
+    preset = get_preset(str(preset_id_int).zfill(3), preset_list)
+    if preset is None:
         return None
     return MidiWireInfo(
         channel=channel,
-        bank=bank,
-        program=midi_pc,
+        bank=preset.address.bank,
+        program=preset.address.program,
     )
 
 
@@ -206,7 +192,9 @@ def send_tone_with_expectation(
     Ensures readout resolver, send parameters, and validation expected match.
     """
     from jdxi_editor.log.midi_info import log_midi_wire_info
-    from jdxi_editor.midi.validation.settings import is_midi_selection_validation_enabled
+    from jdxi_editor.midi.validation.settings import (
+        is_midi_selection_validation_enabled,
+    )
 
     expected = resolve_tone_midi(
         preset_id,
@@ -240,7 +228,9 @@ def send_program_with_expectation(
 ) -> bool:
     """Resolve program wire info, register validation expectation, and send bank+PC."""
     from jdxi_editor.log.midi_info import log_midi_wire_info
-    from jdxi_editor.midi.validation.settings import is_midi_selection_validation_enabled
+    from jdxi_editor.midi.validation.settings import (
+        is_midi_selection_validation_enabled,
+    )
 
     expected = resolve_program_midi_from_id(
         program_id,

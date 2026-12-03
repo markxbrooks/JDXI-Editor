@@ -92,6 +92,7 @@ from picomidi.message.type import MidoMessageType
 from picomidi.playback.engine import PlaybackEngine, TransportState
 from picomidi.ui.widget.transport.spec import TransportSpec
 from picoui.helpers import create_layout_with_inner_layouts, create_widget_with_layout
+from picoui.signals.signals_blocked import blocked_signals
 from picoui.specs.widgets import (
     ButtonSpec,
     CheckBoxSpec,
@@ -1089,9 +1090,8 @@ class MidiFilePlayer(SynthEditor):
         if self.midi_file and self.midi_file.midi_track_viewer:
             muted_channels = self.midi_file.midi_track_viewer.get_muted_channels()
             for channel, btn in mute_channel_buttons.items():
-                btn.blockSignals(True)
-                btn.setChecked(channel in muted_channels)
-                btn.blockSignals(False)
+                with blocked_signals(btb):
+                    btn.setChecked(channel in muted_channels)
             self.mute_channels_group.set_soloed_channels(
                 set(self.midi_file.midi_track_viewer.soloed_channels)
             )

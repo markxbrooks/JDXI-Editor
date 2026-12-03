@@ -1,0 +1,213 @@
+{
+  "schema_version": 1,
+  "manufacturer": "Roland",
+  "instrument": "JD-Xi",
+  "instrument_id": "roland-jdxi",
+  "preset_type": "drums",
+  "banks": [
+    {
+      "msb": 86,
+      "lsb": 64,
+      "presets": [
+        {
+          "id": "001",
+          "name": "TR-909 Kit 1",
+          "category": "Classic Roland Drum Machines",
+          "program": 1
+        },
+        {
+          "id": "002",
+          "name": "TR-808 Kit 1",
+          "category": "Classic Roland Drum Machines",
+          "program": 2
+        },
+        {
+          "id": "003",
+          "name": "707&727 Kit1",
+          "category": "Classic Roland Drum Machines",
+          "program": 3
+        },
+        {
+          "id": "004",
+          "name": "CR-78 Kit 1",
+          "category": "Classic Roland Drum Machines",
+          "program": 4
+        },
+        {
+          "id": "005",
+          "name": "TR-606 Kit 1",
+          "category": "Classic Roland Drum Machines",
+          "program": 5
+        },
+        {
+          "id": "006",
+          "name": "TR-626 Kit 1",
+          "category": "Classic Roland Drum Machines",
+          "program": 6
+        },
+        {
+          "id": "007",
+          "name": "EDM Kit 1",
+          "category": "Electronic Dance Music (EDM) Styles",
+          "program": 7
+        },
+        {
+          "id": "008",
+          "name": "Drum&Bs Kit1",
+          "category": "Electronic Dance Music (EDM) Styles",
+          "program": 8
+        },
+        {
+          "id": "009",
+          "name": "Techno Kit 1",
+          "category": "Electronic Dance Music (EDM) Styles",
+          "program": 9
+        },
+        {
+          "id": "010",
+          "name": "House Kit 1",
+          "category": "Electronic Dance Music (EDM) Styles",
+          "program": 10
+        },
+        {
+          "id": "011",
+          "name": "Hiphop Kit 1",
+          "category": "Hip-Hop & R&B",
+          "program": 11
+        },
+        {
+          "id": "012",
+          "name": "R&B Kit 1",
+          "category": "Hip-Hop & R&B",
+          "program": 12
+        },
+        {
+          "id": "013",
+          "name": "TR-909 Kit 2",
+          "category": "Classic Roland Drum Machines",
+          "program": 13
+        },
+        {
+          "id": "014",
+          "name": "TR-909 Kit 3",
+          "category": "Classic Roland Drum Machines",
+          "program": 14
+        },
+        {
+          "id": "015",
+          "name": "TR-808 Kit 2",
+          "category": "Classic Roland Drum Machines",
+          "program": 15
+        },
+        {
+          "id": "016",
+          "name": "TR-808 Kit 3",
+          "category": "Classic Roland Drum Machines",
+          "program": 16
+        },
+        {
+          "id": "017",
+          "name": "TR-808 Kit 4",
+          "category": "Classic Roland Drum Machines",
+          "program": 17
+        },
+        {
+          "id": "018",
+          "name": "808&909 Kit1",
+          "category": "Classic Roland Drum Machines",
+          "program": 18
+        },
+        {
+          "id": "019",
+          "name": "808&909 Kit2",
+          "category": "Classic Roland Drum Machines",
+          "program": 19
+        },
+        {
+          "id": "020",
+          "name": "707&727 Kit2",
+          "category": "Classic Roland Drum Machines",
+          "program": 20
+        },
+        {
+          "id": "021",
+          "name": "909&7*7 Kit1",
+          "category": "Classic Roland Drum Machines",
+          "program": 21
+        },
+        {
+          "id": "022",
+          "name": "808&7*7 Kit1",
+          "category": "Classic Roland Drum Machines",
+          "program": 22
+        },
+        {
+          "id": "023",
+          "name": "EDM Kit 2",
+          "category": "Electronic Dance Music (EDM) Styles",
+          "program": 23
+        },
+        {
+          "id": "024",
+          "name": "Techno Kit 2",
+          "category": "Electronic Dance Music (EDM) Styles",
+          "program": 24
+        },
+        {
+          "id": "025",
+          "name": "Hiphop Kit 2",
+          "category": "Hip-Hop & R&B",
+          "program": 25
+        },
+        {
+          "id": "026",
+          "name": "80's Kit 1",
+          "category": "Decade-Based Kits",
+          "program": 26
+        },
+        {
+          "id": "027",
+          "name": "90's Kit 1",
+          "category": "Decade-Based Kits",
+          "program": 27
+        },
+        {
+          "id": "028",
+          "name": "Noise Kit 1",
+          "category": "Miscellaneous & Experimental",
+          "program": 28
+        },
+        {
+          "id": "029",
+          "name": "Pop Kit 1",
+          "category": "Miscellaneous & Experimental",
+          "program": 29
+        },
+        {
+          "id": "030",
+          "name": "Pop Kit 2",
+          "category": "Miscellaneous & Experimental",
+          "program": 30
+        },
+        {
+          "id": "031",
+          "name": "Rock Kit",
+          "category": "Acoustic & Live Drum Styles",
+          "program": 31
+        },
+        {
+          "id": "032",
+          "name": "Jazz Kit",
+          "category": "Acoustic & Live Drum Styles",
+          "program": 32
+        },
+        {
+          "id": "033",
+          "name": "Latin Kit",
+          "category": "Acoustic & Live Drum Styles",
+          "program": 33
+        }
+      ]
+    }
+  ]
+}

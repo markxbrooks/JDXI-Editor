@@ -15,11 +15,11 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import mido
 from mido import Message, MetaMessage, MidiFile, MidiTrack
+from picomidi.playback.engine import TransportState
 from PySide6.QtWidgets import QApplication, QMessageBox
 
 from jdxi_editor.midi.io.helper import MidiIOHelper
 from jdxi_editor.ui.editors.midi_player.editor import MidiFilePlayer
-from picomidi.playback.engine import TransportState
 
 
 @pytest.fixture(scope="module")
@@ -36,8 +36,12 @@ def _song(path: Path) -> str:
     lead.append(MetaMessage("track_name", name="Lead", time=0))
     for bar in range(8):
         if bar == 2:
-            lead.append(Message("control_change", control=0, value=95, channel=0, time=0))
-            lead.append(Message("control_change", control=32, value=64, channel=0, time=0))
+            lead.append(
+                Message("control_change", control=0, value=95, channel=0, time=0)
+            )
+            lead.append(
+                Message("control_change", control=32, value=64, channel=0, time=0)
+            )
             lead.append(Message("program_change", program=0, channel=0, time=0))
         lead.append(Message("note_on", note=60, velocity=90, channel=0, time=0))
         lead.append(Message("note_off", note=60, velocity=0, channel=0, time=1920))
@@ -56,7 +60,9 @@ def player(app, tmp_path):
     helper = Mock(spec=MidiIOHelper)
     helper.midi_out = Mock()
     sent = []
-    helper.midi_out.send_message = lambda b: sent.append(mido.Message.from_bytes(list(b)))
+    helper.midi_out.send_message = lambda b: sent.append(
+        mido.Message.from_bytes(list(b))
+    )
     editor = MidiFilePlayer(midi_helper=helper)
     editor.sent = sent
     with patch.object(editor, "_notify_pattern_sequencer_file_loaded"):
@@ -232,7 +238,9 @@ def test_loop_range_survives_play_reload(player, app):
     controller.seek_seconds(9.8)
     player.midi_playback_start()
     deadline = time.monotonic() + 2
-    while time.monotonic() < deadline and not (8.0 <= controller.position_seconds < 9.0):
+    while time.monotonic() < deadline and not (
+        8.0 <= controller.position_seconds < 9.0
+    ):
         app.processEvents()
         time.sleep(0.01)
     assert 8.0 <= controller.position_seconds < 9.0  # wrapped back to A
@@ -248,7 +256,8 @@ def test_play_from_mid_song_restores_program(player):
     assert player.sent[program].program == 0
     # preceded by its Bank Select, although control changes are suppressed
     assert [(m.type, m.control) for m in player.sent[:program]] == [
-        ("control_change", 0), ("control_change", 32)
+        ("control_change", 0),
+        ("control_change", 32),
     ]
     player.midi_playback_stop()
 
@@ -258,14 +267,19 @@ def test_panic_button_is_not_checkable_and_silences(player):
     assert not button.isCheckable()
     player.sent.clear()
     button.click()
-    all_off = [m for m in player.sent if m.type == "control_change" and m.control in (120, 123)]
+    all_off = [
+        m for m in player.sent if m.type == "control_change" and m.control in (120, 123)
+    ]
     assert len(all_off) == 32
     assert player.transport_controller.state == TransportState.STOPPED
 
 
 def test_position_label_shows_remaining_and_bar_beat(player):
     player.transport_controller.seek_seconds(9.0)
-    assert player.midi_file.position_label.text() == "Playback Position: 0:09 / 0:16  (-0:07)"
+    assert (
+        player.midi_file.position_label.text()
+        == "Playback Position: 0:09 / 0:16  (-0:07)"
+    )
     assert player.current_bar_beat() == (5, 3)
 
 
@@ -304,18 +318,21 @@ def test_program_change_selection_validates_channel_and_program(app):
 
     from jdxi_editor.midi.bank import Bank
     from jdxi_editor.ui.dialogs.program_change import ProgramChangeSelection
-    from jdxi_editor.ui.preset.model import Preset
+    from jdxi_editor.ui.preset.model import Preset, PresetAddress
 
-    preset = Preset(name="x", bank=Bank(msb=95, lsb=64), program=0)
+    preset = Preset(
+        name="x",
+        address=PresetAddress(bank=Bank(msb=95, lsb=64), program=0),
+    )
     ProgramChangeSelection(channel=0, preset=preset)
     with pytest.raises(ValueError):
         ProgramChangeSelection(channel=16, preset=preset)
     with pytest.raises(ValueError):
         ProgramChangeSelection(channel=-1, preset=preset)
     with pytest.raises(ValueError):
-        Preset(name="x", bank=Bank(), program=128)
+        PresetAddress(bank=Bank(), program=128)
     with pytest.raises(ValueError):
-        Preset(name="x", bank=Bank(), program=-1)
+        PresetAddress(bank=Bank(), program=-1)
 
 
 def test_dialog_opens_on_current_preset_and_returns_selection(app):
@@ -324,9 +341,7 @@ def test_dialog_opens_on_current_preset_and_returns_selection(app):
     from jdxi_editor.ui.preset.source import PresetSource
 
     # JP8 Strings1 = Digital preset 1 = CC0 95, CC32 64, PC 0
-    dialog = ProgramChangeDialog(
-        channel=0, bank=Bank(msb=95, lsb=64), program=0
-    )
+    dialog = ProgramChangeDialog(channel=0, bank=Bank(msb=95, lsb=64), program=0)
     assert dialog.type_combo.currentData() == PresetSource.DIGITAL
     selection = dialog.selection()
     assert (
@@ -358,24 +373,21 @@ def test_dialog_unknown_program_defaults_by_channel(app):
     from jdxi_editor.ui.dialogs.program_change import ProgramChangeDialog
     from jdxi_editor.ui.preset.source import PresetSource
 
-    dialog = ProgramChangeDialog(
-        channel=9, bank=Bank(msb=1, lsb=2), program=3
-    )
+    dialog = ProgramChangeDialog(channel=9, bank=Bank(msb=1, lsb=2), program=3)
     assert dialog.type_combo.currentData() == PresetSource.DRUMS
 
 
 def test_edit_program_change_writes_back_in_place(player):
     from jdxi_editor.midi.bank import Bank
     from jdxi_editor.ui.dialogs.program_change import ProgramChangeSelection
-    from jdxi_editor.ui.preset.model import Preset
+    from jdxi_editor.ui.preset.model import Preset, PresetAddress
 
     key = player.midi_file.midi_track_viewer.ruler._markers[0].key
     chosen = ProgramChangeSelection(
         channel=0,
         preset=Preset(
             name="Preset 131",
-            bank=Bank(msb=95, lsb=65),
-            program=2,
+            address=PresetAddress(bank=Bank(msb=95, lsb=65), program=2),
             id="131",
         ),
     )
@@ -384,7 +396,13 @@ def test_edit_program_change_writes_back_in_place(player):
     ask.assert_called_once_with(0, 95, 64, 0)  # opened with the current values
 
     found = [
-        (t, m.type, getattr(m, "control", None), getattr(m, "value", None), getattr(m, "program", None))
+        (
+            t,
+            m.type,
+            getattr(m, "control", None),
+            getattr(m, "value", None),
+            getattr(m, "program", None),
+        )
         for t, m in _abs(player.midi_state.file.tracks[0])
         if m.type in ("program_change", "control_change")
     ]

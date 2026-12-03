@@ -23,17 +23,17 @@ Dependencies:
 import json
 import os
 import re
-from typing import Optional
+from enum import Enum
+from typing import Any, Optional
 
-from typing_extensions import LiteralString
-
-from decologr import Decologr as log, LogMixin
+from decologr import Decologr as log
+from decologr import LogMixin
 from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtGui import QKeySequence, QPixmap, QShortcut, QShowEvent
 from PySide6.QtWidgets import QWidget
+from typing_extensions import LiteralString
 
 from jdxi_editor.core.jdxi import JDXi
-from jdxi_editor.ui.midi.selection_info import send_tone_with_expectation
 from jdxi_editor.midi.channel.channel import MidiChannel
 from jdxi_editor.midi.data.address import JDXiSysExOffsetSuperNATURALLMB
 from jdxi_editor.midi.data.address.address import (
@@ -53,23 +53,27 @@ from jdxi_editor.ui.editors.digital.utils import (
     get_area,
     get_partial_number,
 )
-from jdxi_editor.ui.editors.helpers.preset import (
-    get_preset_parameter_value,
-)
 from jdxi_editor.ui.editors.synth.base import SynthBase
 from jdxi_editor.ui.editors.synth.helper import log_changes
 from jdxi_editor.ui.editors.synth.specs import (
     DRUM_KIT_SPECS,
     ENGINE_KEYWORDS,
     INSTRUMENT_FAMILY_SPECS,
+    InstrumentDescriptor,
     any_keyword_in,
     engine_image_basenames,
     preset_image_basenames,
     preset_match_texts,
-    InstrumentDescriptor,
 )
+from jdxi_editor.ui.midi.selection_info import send_tone_with_expectation
 from jdxi_editor.ui.preset.helper import JDXiPresetHelper
+from jdxi_editor.ui.preset.model import Preset, get_preset
 from jdxi_editor.ui.style.editor_style import mark_sheen_panels
+
+
+class RegEx(str, Enum):
+    PROGRAM_NO_D3_NAME = r"(\d{3}): (\S+).+"
+
 
 TONE_DISPATCH = {
     JDXiSysExOffsetSuperNATURALLMB.COMMON: "_update_common_controls",
@@ -140,7 +144,7 @@ class SynthEditor(SynthBase, LogMixin):
         self.instrument_icon_folder = None
         self.partial_number = None
         self.preset_helper = None
-        self.instrument_selection_combo = None
+        # self.instrument_selection_combo = None
         self.preset_type = None
         if hasattr(self, "instrument_title_label"):
             self.midi_helper.update_tone_name.connect(
@@ -151,9 +155,7 @@ class SynthEditor(SynthBase, LogMixin):
         # midi message bytes
         # To be over-ridden by subclasses
         # Set window flags: frameless window for editor (consistent with main instrument window)
-        self.setWindowFlags(
-            Qt.WindowType.Window | Qt.WindowType.FramelessWindowHint
-        )
+        self.setWindowFlags(Qt.WindowType.Window | Qt.WindowType.FramelessWindowHint)
 
         # --- Apply common style
         JDXi.UI.Theme.apply_editor_style(self)
@@ -448,7 +450,9 @@ class SynthEditor(SynthBase, LogMixin):
             if preset_name == target:
                 combo.setValue(value)  # signals blocked: selects, does not load
                 self.update_instrument_image()
-                info = getattr(getattr(self, "instrument_preset", None), "tone_midi_info", None)
+                info = getattr(
+                    getattr(self, "instrument_preset", None), "tone_midi_info", None
+                )
                 if info is not None:
                     info.refresh(value)
                 return
@@ -496,7 +500,7 @@ class SynthEditor(SynthBase, LogMixin):
         """
         selected_synth_text = self._get_selected_instrument_text()
         if synth_matches := re.search(
-            r"(\d{3}): (\S+).+", selected_synth_text, re.IGNORECASE
+            RegEx.PROGRAM_NO_D3_NAME, selected_synth_text, re.IGNORECASE
         ):
             selected_synth_padded_number = (
                 synth_matches.group(1).lower().replace("&", "_").split("_")[0]
@@ -508,20 +512,72 @@ class SynthEditor(SynthBase, LogMixin):
             )
             self.load_preset(one_based_preset_index - 1)  # use 0-based index
 
-    def load_preset(self, preset_index, *, request_data: bool = True):
+    def load_preset(self, preset_index: int, *, request_data: bool = True):
         """Load a preset by program change.
 
+        :param preset_index: int
         :param request_data: If True, follow with data_request(); set False when
             the caller will run read_from_jdxi() for tracked readback.
         """
-        # --- Get the combo box - it might be in instrument_preset widget or directly on self
+        program_number = self.get_program_number_from_combo_box()
+        if not program_number:
+            return
+
+        # --- Determine preset list if not already set
+        if self.preset_preset_list is None:
+
+            # Determine preset list based on preset_type
+            if self.preset_type not in JDXi.Synth.valid_jdxi_synth_voices():
+                log.warning(
+                    scope=self.__class__.__name__,
+                    message=f"Unknown preset_type {self.preset_type}, "
+                    f"defaulting to JDXi.UI.Preset.Digital.PROGRAM_CHANGE",
+                )
+            preset_map = {
+                JDXi.Synth.DIGITAL_SYNTH_1: JDXi.UI.Preset.Digital.PROGRAM_CHANGE,
+                JDXi.Synth.DIGITAL_SYNTH_2: JDXi.UI.Preset.Digital.PROGRAM_CHANGE,
+                JDXi.Synth.ANALOG_SYNTH: JDXi.UI.Preset.Analog.PROGRAM_CHANGE,
+                JDXi.Synth.DRUM_KIT: JDXi.UI.Preset.Drum.PROGRAM_CHANGE,
+            }
+            self.preset_preset_list = preset_map.get(
+                self.preset_type, JDXi.UI.Preset.Digital.PROGRAM_CHANGE
+            )
+        if self.preset_preset_list is None:
+            log.error(
+                scope=self.__class__.__name__,
+                message="preset_preset_list is still None after initialization",
+            )
+            return
+
+        preset = get_preset(program_number, self.preset_preset_list)
+        if preset is None:
+            log.message(
+                scope=self.__class__.__name__,
+                message=f"Could not retrieve preset parameters for program {program_number}",
+            )
+            return
+
+        if not self.ensure_midi_channel(preset):
+            return
+        send_tone_with_expectation(
+            self.midi_helper,
+            int(program_number),
+            self.preset_preset_list,
+            self.midi_channel,
+            source="synth_editor",
+        )
+        if request_data:
+            self.data_request()
+
+    def get_program_number_from_combo_box(self) -> str | bool:
+        """--- Get the combo box - it might be in instrument_preset widget or directly on self"""
         combo_box = self._get_instrument_selection_combo()
         if not combo_box:
             log.error(
                 scope=self.__class__.__name__,
                 message="Instrument selection combo box is not available",
             )
-            return
+            return False
 
         preset_name = combo_box.combo_box.currentText()  # Get the selected preset name
         log.message(
@@ -533,48 +589,10 @@ class SynthEditor(SynthBase, LogMixin):
             scope=self.__class__.__name__,
             message=f"combo box program_number : {program_number}",
         )
+        return program_number
 
-        # --- Determine preset list if not already set
-        if self.preset_preset_list is None:
-
-            # Determine preset list based on preset_type
-            if (
-                self.preset_type == JDXi.Synth.DIGITAL_SYNTH_1
-                or self.preset_type == JDXi.Synth.DIGITAL_SYNTH_2
-            ):
-                self.preset_preset_list = JDXi.UI.Preset.Digital.PROGRAM_CHANGE
-            elif self.preset_type == JDXi.Synth.ANALOG_SYNTH:
-                self.preset_preset_list = JDXi.UI.Preset.Analog.PROGRAM_CHANGE
-            elif self.preset_type == JDXi.Synth.DRUM_KIT:
-                self.preset_preset_list = JDXi.UI.Preset.Drum.PROGRAM_CHANGE
-            else:
-                # Default to digital preset list
-                self.preset_preset_list = JDXi.UI.Preset.Digital.PROGRAM_CHANGE
-                log.warning(
-                    scope=self.__class__.__name__,
-                    message=f"Unknown preset_type {self.preset_type}, defaulting to JDXi.UI.Preset.Digital.LIST",
-                )
-
-        # --- Get MSB, LSB, PC values from the preset using get_preset_parameter_value
-        if self.preset_preset_list is None:
-            log.error(
-                scope=self.__class__.__name__,
-                message="preset_preset_list is still None after initialization",
-            )
-            return
-
-        msb = get_preset_parameter_value("msb", program_number, self.preset_preset_list)
-        lsb = get_preset_parameter_value("lsb", program_number, self.preset_preset_list)
-        pc = get_preset_parameter_value("pc", program_number, self.preset_preset_list)
-
-        if None in [msb, lsb, pc]:
-            log.message(
-                scope=self.__class__.__name__,
-                message=f"Could not retrieve preset parameters for program {program_number}",
-            )
-            return
-
-        # --- Ensure midi_channel is set - it should be set by _init_synth_data, but check anyway
+    def ensure_midi_channel(self, preset: Preset) -> bool:
+        """Ensure midi_channel is set - it should be set by _init_synth_data, but check anyway"""
         if self.midi_channel is None:
             # --- Try to determine channel from preset_type
             channel_map = {
@@ -589,30 +607,27 @@ class SynthEditor(SynthBase, LogMixin):
                     scope=self.__class__.__name__,
                     message=f"Set midi_channel to {self.midi_channel} based on preset_type {self.preset_type}",
                 )
+                return True
             else:
                 log.error(
                     scope=self.__class__.__name__,
                     message=f"midi_channel is None and could not determine from preset_type {self.preset_type}",
                 )
-                return
+                return False
 
         log.message(
             scope=self.__class__.__name__,
-            message=f"retrieved msb, lsb, pc : {msb}, {lsb}, {pc}",
+            message=(
+                "retrieved msb, lsb, pc : "
+                f"{preset.address.bank.msb}, {preset.address.bank.lsb}, "
+                f"{preset.address.program}"
+            ),
         )
         log.message(
             scope=self.__class__.__name__,
             message=f"Using MIDI channel: {self.midi_channel}",
         )
-        send_tone_with_expectation(
-            self.midi_helper,
-            int(program_number),
-            self.preset_preset_list,
-            self.midi_channel,
-            source="synth_editor",
-        )
-        if request_data:
-            self.data_request()
+        return True
 
     def _handle_program_change(self, channel: int, program: int):
         """Handle program change messages by requesting updated data"""
@@ -974,9 +989,7 @@ class SynthEditor(SynthBase, LogMixin):
         :param name: Detected name or instrument name (may be empty).
         :return: list of absolute paths, most specific first.
         """
-        return [
-            self._icon_path(basename) for basename in engine_image_basenames(name)
-        ]
+        return [self._icon_path(basename) for basename in engine_image_basenames(name)]
 
     def _try_load_specific_or_generic_image(
         self, name: str, type_: str, preset_text: str = ""
@@ -1077,20 +1090,16 @@ class SynthEditor(SynthBase, LogMixin):
         paths_to_try.append(self.instrument_image_resource_path(type_))
 
     def instrument_image_resource_path(self, type_: str) -> str:
-        return resource_path(
-            self.instrument_image(type_)
-        )
+        return resource_path(self.instrument_image(type_))
 
     @property
-    def instrument_icon_resource_folder(self, ) -> str:
-        return os.path.join(
-            "resources", self.instrument_icon_folder
-        )
+    def instrument_icon_resource_folder(
+        self,
+    ) -> str:
+        return os.path.join("resources", self.instrument_icon_folder)
 
     def instrument_image(self, type_: str) -> LiteralString | str:
-        return os.path.join(
-            self.instrument_icon_resource_folder, f"{type_}.png"
-        )
+        return os.path.join(self.instrument_icon_resource_folder, f"{type_}.png")
 
     def _fallback_to_default_image(self, reason: str):
         log.info(
@@ -1098,7 +1107,9 @@ class SynthEditor(SynthBase, LogMixin):
             message=f"{reason} Falling back to default image.",
         )
         try:
-            default_path = self.instrument_image_resource_path(self.instrument_default_image)
+            default_path = self.instrument_image_resource_path(
+                self.instrument_default_image
+            )
             if not self.load_and_set_image(default_path):
                 log.error(
                     scope=self.__class__.__name__,

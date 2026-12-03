@@ -28,6 +28,14 @@ class JDXiSynth(str, Enum):
     DRUM_KIT = "DRUM_KIT"
     VOCAL_FX = "VOCAL_FX"
 
+    def valid_jdxi_synth_voices(self):
+        return [
+            JDXiSynth.ANALOG_SYNTH,
+            JDXiSynth.DIGITAL_SYNTH_1,
+            JDXiSynth.DIGITAL_SYNTH_2,
+            JDXiSynth.DRUM_KIT
+        ]
+
     @staticmethod
     def get_area_code(synth_type: "JDXiSynth") -> int:
         """Get MIDI area code for preset preset_type"""

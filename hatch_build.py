@@ -25,6 +25,7 @@ from hatchling.builders.hooks.plugin.interface import BuildHookInterface
 
 MAX_IMAGE_SIZE = 900  # px, longest side (the 540 x 850 splash screen is kept as it is)
 RESOURCES = "resources"
+PRESETS = "jdxi_editor/data/presets"
 EXCLUDE = ("*.xcf", "*.rhif", "*.ai", "*.bmp", "*.gif", "*.mp4", "*.mov", ".DS_Store")
 WHEEL_PREFIX = "jdxi_editor/_bundle"
 
@@ -36,6 +37,14 @@ def shipped_files(root: Path) -> list[Path]:
         for path in (root / RESOURCES).rglob("*")
         if path.is_file() and not any(fnmatch.fnmatch(path.name, p) for p in EXCLUDE)
     )
+
+
+def preset_files(root: Path) -> list[Path]:
+    """Factory preset catalogues. They stay inside the package."""
+    base = root / PRESETS
+    if not base.is_dir():
+        return []
+    return sorted(path for path in base.rglob("*.json") if path.is_file())
 
 
 def shrink_png(source: Path, target: Path) -> None:
@@ -67,6 +76,11 @@ class CustomBuildHook(BuildHookInterface):
             else:
                 staged = source
             build_data["force_include"][str(staged)] = prefix + relative.as_posix()
+        # JSON catalogues are loaded with importlib.resources from this path,
+        # in a checkout and in the wheel. They are not image resources.
+        for source in preset_files(root):
+            relative = source.relative_to(root)
+            build_data["force_include"][str(source)] = relative.as_posix()
 
     def finalize(self, version: str, build_data: dict, artifact_path: str) -> None:
         shutil.rmtree(getattr(self, "_staging", ""), ignore_errors=True)

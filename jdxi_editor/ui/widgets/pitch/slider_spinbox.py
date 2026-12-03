@@ -1,10 +1,6 @@
 from typing import Callable
 
 from decologr import Decologr as log
-from PySide6.QtCore import Signal
-from PySide6.QtWidgets import QDoubleSpinBox, QSpinBox, QVBoxLayout, QWidget
-
-from jdxi_editor.ui.widgets.envelope.parameter import EnvelopeParameter
 from picomidi.constant import Midi
 from picomidi.sysex.parameter.address import AddressParameter
 from picomidi.utils.conversion import (
@@ -13,28 +9,18 @@ from picomidi.utils.conversion import (
     midi_value_to_ms,
     ms_to_midi_value,
 )
+from PySide6.QtCore import Signal
+from PySide6.QtWidgets import QDoubleSpinBox, QSpinBox, QVBoxLayout, QWidget
 
-from typing import NewType
-
+from jdxi_editor.midi.value import midi_value
+from jdxi_editor.ui.widgets.envelope.parameter import EnvelopeParameter
 from picoui.helpers.layout import create_layout_with_items
 from picoui.signals.signals_blocked import blocked_signals
 from picoui.specs.widgets import DoubleSpinBoxSpec, SpinBoxSpec
-from picoui.widget.helper import create_double_spinbox_from_spec, create_spinbox_from_spec
-
-MidiValue = NewType("MidiValue", int)
-
-MIDI_VALUE_MIN = 0
-MIDI_VALUE_MAX = 127
-
-
-def midi_value(value: int) -> MidiValue:
-    """Create a validated 7-bit MIDI value."""
-    if not MIDI_VALUE_MIN <= value <= MIDI_VALUE_MAX:
-        raise ValueError(
-            f"MIDI value must be between 0 and 127, got {value}"
-        )
-
-    return MidiValue(value)
+from picoui.widget.helper import (
+    create_double_spinbox_from_spec,
+    create_spinbox_from_spec,
+)
 
 
 class PitchEnvSliderSpinbox(QWidget):
@@ -57,7 +43,7 @@ class PitchEnvSliderSpinbox(QWidget):
         value: int = None,
         create_parameter_slider: Callable = None,
         parent: QWidget = None,
-        show_spinbox: bool = False
+        show_spinbox: bool = False,
     ):
         """
         Initialize the ADSR slider and spinbox widget.
@@ -94,7 +80,11 @@ class PitchEnvSliderSpinbox(QWidget):
             EnvelopeParameter.MOD_DEPTH,
             EnvelopeParameter.DEPTH,
         ):
-            if value is not None and float(value) <= float(max_value) and float(value) <= 2.0:
+            if (
+                value is not None
+                and float(value) <= float(max_value)
+                and float(value) <= 2.0
+            ):
                 spin_initial = float(value)
                 slider_initial = self.convert_from_envelope(spin_initial)
             elif value is not None:
@@ -111,10 +101,7 @@ class PitchEnvSliderSpinbox(QWidget):
             EnvelopeParameter.PEAK_LEVEL,
         ]:
             self.spinbox_spec = DoubleSpinBoxSpec(
-                min_val=min_value,
-                max_val=max_value,
-                step=0.01,
-                value=spin_initial
+                min_val=min_value, max_val=max_value, step=0.01, value=spin_initial
             )
             self.spinbox = create_double_spinbox_from_spec(spin_spec=self.spinbox_spec)
         else:
@@ -258,7 +245,9 @@ class PitchEnvSliderSpinbox(QWidget):
             return
         with blocked_signals(self.slider):
             self.slider.setValue(int(midi_value))
-        self.envelope_changed.emit({self.param.get_envelope_param_type(): envelope_value})
+        self.envelope_changed.emit(
+            {self.param.get_envelope_param_type(): envelope_value}
+        )
         self.valueChanged.emit(self.value())
 
     def setValue(self, value: float):
@@ -302,7 +291,9 @@ class PitchEnvSliderSpinbox(QWidget):
             with blocked_signals(self.spinbox):
                 try:
                     self.slider.setValue(int(midi_value))
-                    self.spinbox.setValue(int(self.convert_to_envelope(int(midi_value))))
+                    self.spinbox.setValue(
+                        int(self.convert_to_envelope(int(midi_value)))
+                    )
                 except RuntimeError:
                     pass
 

@@ -135,13 +135,15 @@ def resolve_digital_cheat_preset_midi(
 
     program_number = str(preset_id_int).zfill(3)
     preset_list = JDXi.UI.Preset.Digital.LIST
+    from jdxi_editor.ui.preset.model import get_preset
+
+    preset = get_preset(program_number, preset_list)
+    if preset is None:
+        return None
     msb = get_preset_parameter_value("msb", program_number, preset_list)
     lsb = get_preset_parameter_value("lsb", program_number, preset_list)
     pc = get_preset_parameter_value("pc", program_number, preset_list)
-    if msb is None or lsb is None or pc is None:
-        return None
-
-    bank_msb, bank_lsb, midi_pc = preset_to_jdxi_bank_pc(msb, lsb, pc)
+    bank_msb, bank_lsb, midi_pc = preset.address.midi_address
     return msb, lsb, pc, bank_msb, bank_lsb, midi_pc
 
 

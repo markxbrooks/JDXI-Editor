@@ -71,15 +71,13 @@ def test_the_guard_matches_the_preset_data():
     If a new tone bank is ever added to the preset data, this fails rather
     than the instrument silently refusing to change tone.
     """
-    import glob
-    import re
+    import json
+    from pathlib import Path
 
     found = set()
-    for path in glob.glob("jdxi_editor/ui/preset/tone/*/list.py"):
-        with open(path) as handle:
-            found.update(
-                int(float(m)) for m in re.findall(r'"msb":\s*"?([0-9.]+)"?', handle.read())
-            )
+    for path in Path("jdxi_editor/data/presets/jdxi").glob("*.json"):
+        catalogue = json.loads(path.read_text(encoding="utf-8"))
+        found.update(int(bank["msb"]) for bank in catalogue["banks"])
     assert found, "no banks found in the preset data; has it moved?"
     assert found <= set(JDXI_TONE_BANK_MSB), f"unguarded banks: {found - set(JDXI_TONE_BANK_MSB)}"
 

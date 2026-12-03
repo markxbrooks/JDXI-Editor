@@ -110,7 +110,7 @@ class JDXiPresetHelper(QObject):
         if None in [msb, lsb, pc]:
             return
 
-        self.send_program_change(channel, msb, lsb, pc)
+        self.send_program_change(channel, msb, lsb, pc, wire=True)
 
     def load_preset(self, preset_data: JDXiPresetButtonData):
         """
@@ -132,7 +132,7 @@ class JDXiPresetHelper(QObject):
         if None in [msb, lsb, pc]:
             return
 
-        self.send_program_change(channel, msb, lsb, pc)
+        self.send_program_change(channel, msb, lsb, pc, wire=True)
 
     def data_request(self) -> None:
         """
@@ -146,14 +146,17 @@ class JDXiPresetHelper(QObject):
             ),
         ).start()
 
-    def send_program_change(self, channel: int, msb: int, lsb: int, pc: int) -> None:
+    def send_program_change(
+        self, channel: int, msb: int, lsb: int, pc: int, *, wire: bool = False
+    ) -> None:
         """
-        Send a Bank Select and Program Change message
+        Send a Bank Select and Program Change message.
 
         :param channel: int
-        :param msb: int
-        :param lsb: int
-        :param pc: int
+        :param msb: int catalog or wire bank MSB
+        :param lsb: int catalog or wire bank LSB
+        :param pc: int catalog program, or the wire program when ``wire`` is set
+        :param wire: the values are already the Program Change on the wire
         :return: None
         """
         log_midi_info(msb, lsb, pc)
@@ -183,9 +186,8 @@ class JDXiPresetHelper(QObject):
             )
             return
 
-        # Convert to JD-Xi bank format (LSB 65 for presets 129-256)
-        bank_msb, bank_lsb, midi_pc = preset_to_jdxi_bank_pc(msb, lsb, pc)
-        self.midi_helper.send_bank_select_and_program_change(
-            channel, bank_msb, bank_lsb, midi_pc
-        )
+        if not wire:
+            # Convert to JD-Xi bank format (LSB 65 for presets 129-256)
+            msb, lsb, pc = preset_to_jdxi_bank_pc(msb, lsb, pc)
+        self.midi_helper.send_bank_select_and_program_change(channel, msb, lsb, pc)
         # self.data_request() reducing midi flood
