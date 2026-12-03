@@ -1,9 +1,10 @@
 """
 Preset Type Strings
 """
+from enum import Enum
 
 
-class PresetTitle:
+class PresetTitle(str, Enum):
     """Presets in string format"""
 
     DIGITAL_SYNTH1 = "Digital Synth 1"

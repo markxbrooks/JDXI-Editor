@@ -23,7 +23,8 @@ Dependencies:
 import json
 import os
 import re
-from typing import Optional
+from enum import Enum
+from typing import Optional, Any
 
 from typing_extensions import LiteralString
 
@@ -70,6 +71,11 @@ from jdxi_editor.ui.editors.synth.specs import (
 )
 from jdxi_editor.ui.preset.helper import JDXiPresetHelper
 from jdxi_editor.ui.style.editor_style import mark_sheen_panels
+
+
+class RegEx(str, Enum):
+    PROGRAM_NO_D3_NAME = r"(\d{3}): (\S+).+"
+
 
 TONE_DISPATCH = {
     JDXiSysExOffsetSuperNATURALLMB.COMMON: "_update_common_controls",
@@ -140,7 +146,7 @@ class SynthEditor(SynthBase, LogMixin):
         self.instrument_icon_folder = None
         self.partial_number = None
         self.preset_helper = None
-        self.instrument_selection_combo = None
+        # self.instrument_selection_combo = None
         self.preset_type = None
         if hasattr(self, "instrument_title_label"):
             self.midi_helper.update_tone_name.connect(
@@ -496,7 +502,7 @@ class SynthEditor(SynthBase, LogMixin):
         """
         selected_synth_text = self._get_selected_instrument_text()
         if synth_matches := re.search(
-            r"(\d{3}): (\S+).+", selected_synth_text, re.IGNORECASE
+                RegEx.PROGRAM_NO_D3_NAME, selected_synth_text, re.IGNORECASE
         ):
             selected_synth_padded_number = (
                 synth_matches.group(1).lower().replace("&", "_").split("_")[0]
@@ -508,53 +514,34 @@ class SynthEditor(SynthBase, LogMixin):
             )
             self.load_preset(one_based_preset_index - 1)  # use 0-based index
 
-    def load_preset(self, preset_index, *, request_data: bool = True):
+    def load_preset(self, preset_index: int, *, request_data: bool = True):
         """Load a preset by program change.
 
+        :param preset_index: int
         :param request_data: If True, follow with data_request(); set False when
             the caller will run read_from_jdxi() for tracked readback.
         """
-        # --- Get the combo box - it might be in instrument_preset widget or directly on self
-        combo_box = self._get_instrument_selection_combo()
-        if not combo_box:
-            log.error(
-                scope=self.__class__.__name__,
-                message="Instrument selection combo box is not available",
-            )
+        program_number = self.get_program_number_from_combo_box()
+        if not program_number:
             return
-
-        preset_name = combo_box.combo_box.currentText()  # Get the selected preset name
-        log.message(
-            scope=self.__class__.__name__,
-            message=f"combo box preset_name : {preset_name}",
-        )
-        program_number = preset_name[:3]
-        log.message(
-            scope=self.__class__.__name__,
-            message=f"combo box program_number : {program_number}",
-        )
 
         # --- Determine preset list if not already set
         if self.preset_preset_list is None:
 
             # Determine preset list based on preset_type
-            if (
-                self.preset_type == JDXi.Synth.DIGITAL_SYNTH_1
-                or self.preset_type == JDXi.Synth.DIGITAL_SYNTH_2
-            ):
-                self.preset_preset_list = JDXi.UI.Preset.Digital.PROGRAM_CHANGE
-            elif self.preset_type == JDXi.Synth.ANALOG_SYNTH:
-                self.preset_preset_list = JDXi.UI.Preset.Analog.PROGRAM_CHANGE
-            elif self.preset_type == JDXi.Synth.DRUM_KIT:
-                self.preset_preset_list = JDXi.UI.Preset.Drum.PROGRAM_CHANGE
-            else:
-                # Default to digital preset list
-                self.preset_preset_list = JDXi.UI.Preset.Digital.PROGRAM_CHANGE
+            if self.preset_type not in  JDXi.Synth.valid_jdxi_synth_voices():
                 log.warning(
                     scope=self.__class__.__name__,
-                    message=f"Unknown preset_type {self.preset_type}, defaulting to JDXi.UI.Preset.Digital.LIST",
+                    message=f"Unknown preset_type {self.preset_type}, "
+                            f"defaulting to JDXi.UI.Preset.Digital.PROGRAM_CHANGE",
                 )
-
+            preset_map = {
+                JDXi.Synth.DIGITAL_SYNTH_1: JDXi.UI.Preset.Digital.PROGRAM_CHANGE,
+                JDXi.Synth.DIGITAL_SYNTH_2: JDXi.UI.Preset.Digital.PROGRAM_CHANGE,
+                JDXi.Synth.ANALOG_SYNTH: JDXi.UI.Preset.Analog.PROGRAM_CHANGE,
+                JDXi.Synth.DRUM_KIT: JDXi.UI.Preset.Drum.PROGRAM_CHANGE,
+            }
+            self.preset_preset_list = preset_map.get(self.preset_type, JDXi.UI.Preset.Digital.PROGRAM_CHANGE)
         # --- Get MSB, LSB, PC values from the preset using get_preset_parameter_value
         if self.preset_preset_list is None:
             log.error(
@@ -574,7 +561,42 @@ class SynthEditor(SynthBase, LogMixin):
             )
             return
 
-        # --- Ensure midi_channel is set - it should be set by _init_synth_data, but check anyway
+        if not self.ensure_midi_channel(lsb, msb, pc):
+            return
+        send_tone_with_expectation(
+            self.midi_helper,
+            int(program_number),
+            self.preset_preset_list,
+            self.midi_channel,
+            source="synth_editor",
+        )
+        if request_data:
+            self.data_request()
+
+    def get_program_number_from_combo_box(self) -> str | bool:
+        """ --- Get the combo box - it might be in instrument_preset widget or directly on self"""
+        combo_box = self._get_instrument_selection_combo()
+        if not combo_box:
+            log.error(
+                scope=self.__class__.__name__,
+                message="Instrument selection combo box is not available",
+            )
+            return False
+
+        preset_name = combo_box.combo_box.currentText()  # Get the selected preset name
+        log.message(
+            scope=self.__class__.__name__,
+            message=f"combo box preset_name : {preset_name}",
+        )
+        program_number = preset_name[:3]
+        log.message(
+            scope=self.__class__.__name__,
+            message=f"combo box program_number : {program_number}",
+        )
+        return program_number
+
+    def ensure_midi_channel(self, lsb: int | None | Any, msb: int | None | Any, pc: int | None | Any) -> bool:
+        """Ensure midi_channel is set - it should be set by _init_synth_data, but check anyway"""
         if self.midi_channel is None:
             # --- Try to determine channel from preset_type
             channel_map = {
@@ -589,12 +611,13 @@ class SynthEditor(SynthBase, LogMixin):
                     scope=self.__class__.__name__,
                     message=f"Set midi_channel to {self.midi_channel} based on preset_type {self.preset_type}",
                 )
+                return True
             else:
                 log.error(
                     scope=self.__class__.__name__,
                     message=f"midi_channel is None and could not determine from preset_type {self.preset_type}",
                 )
-                return
+                return False
 
         log.message(
             scope=self.__class__.__name__,
@@ -604,15 +627,7 @@ class SynthEditor(SynthBase, LogMixin):
             scope=self.__class__.__name__,
             message=f"Using MIDI channel: {self.midi_channel}",
         )
-        send_tone_with_expectation(
-            self.midi_helper,
-            int(program_number),
-            self.preset_preset_list,
-            self.midi_channel,
-            source="synth_editor",
-        )
-        if request_data:
-            self.data_request()
+        return True
 
     def _handle_program_change(self, channel: int, program: int):
         """Handle program change messages by requesting updated data"""

@@ -36,8 +36,10 @@ Dependencies:
 - JDXiProgramList.PROGRAM_LIST for predefined program data
 
 """
-
+from dataclasses import dataclass
 from typing import Any, Optional
+
+from numba.core.types.abstract import Callable
 
 from decologr import Decologr as log
 from PySide6.QtCore import Qt, Signal
@@ -47,7 +49,7 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QLineEdit,
-    QPushButton,
+    QPushButton, QVBoxLayout,
 )
 
 from jdxi_editor.core.synth.type import JDXiSynth
@@ -74,6 +76,77 @@ from jdxi_editor.ui.widgets.editor.helper import (
     create_group_with_layout,
     create_layout_with_items,
 )
+from picoui.signals.signals_blocked import blocked_signals
+from picoui.widget.helper import create_combo_box, create_line_edit
+
+
+def generate_icon_label(icon_name: str = JDXi.UI.Icon.PIANO) -> QLabel:
+    icon_label = QLabel()
+    icon_label.setPixmap(
+        JDXi.UI.Icon.get_icon_pixmap(
+            icon_name, color=JDXi.UI.Style.FOREGROUND, size=40
+        )
+    )
+    return icon_label
+
+
+def label_digital(text: str) -> QLabel:
+    label = QLabel(text)
+    label.setStyleSheet(JDXiUIStyle.LABEL_DIGITAL_SYNTH_PART_BIG)
+    return label
+
+
+def label_analog(text: str) -> QLabel:
+    label = QLabel(text)
+    label.setStyleSheet(JDXiUIStyle.LABEL_ANALOG_SYNTH_PART_BIG)
+    return label
+
+
+@dataclass(frozen=True)
+class PresetConfiguration:
+    midi_channel: MidiChannel
+    preset_list: list
+    instrument_icon_folder: str
+    instrument_default_image: str
+
+
+PRESET_CONFIGURATIONS = {
+    PresetTitle.DIGITAL_SYNTH1: PresetConfiguration(
+        midi_channel=MidiChannel.DIGITAL_SYNTH_1,
+        preset_list=JDXiUIPreset.Digital.PROGRAM_CHANGE,
+        instrument_icon_folder="digital_synths",
+        instrument_default_image="jdxi_vector.png",
+    ),
+    PresetTitle.DIGITAL_SYNTH2: PresetConfiguration(
+        midi_channel=MidiChannel.DIGITAL_SYNTH_2,
+        preset_list=JDXiUIPreset.Digital.PROGRAM_CHANGE,
+        instrument_icon_folder="digital_synths",
+        instrument_default_image="jdxi_vector.png",
+    ),
+    PresetTitle.DRUMS: PresetConfiguration(
+        midi_channel=MidiChannel.DRUM_KIT,
+        preset_list=JDXiUIPreset.Drum.PROGRAM_CHANGE,
+        instrument_icon_folder="drum_kits",
+        instrument_default_image="drums.png",
+    ),
+    PresetTitle.ANALOG_SYNTH: PresetConfiguration(
+        midi_channel=MidiChannel.ANALOG_SYNTH,
+        preset_list=JDXiUIPreset.Analog.PROGRAM_CHANGE,
+        instrument_icon_folder="analog_synths",
+        instrument_default_image="analog.png",
+    ),
+}
+
+
+def create_digital_preset_combo(slot: Callable) -> QComboBox:
+    """Synth type selection combo box"""
+    return create_combo_box(items=[
+        PresetTitle.DIGITAL_SYNTH1.value,
+        PresetTitle.DIGITAL_SYNTH2.value,
+        PresetTitle.DRUMS.value,
+        PresetTitle.ANALOG_SYNTH.value,
+    ], slot=slot
+    )
 
 
 class PresetEditor(BasicEditor):
@@ -82,10 +155,10 @@ class PresetEditor(BasicEditor):
     program_changed = Signal(int, str, int)  # (channel, preset_name, program_number)
 
     def __init__(
-        self,
-        midi_helper: Optional[MidiIOHelper] = None,
-        parent: Optional[QWidget] = None,
-        preset_helper: JDXiPresetHelper = None,
+            self,
+            midi_helper: Optional[MidiIOHelper] = None,
+            parent: Optional[QWidget] = None,
+            preset_helper: JDXiPresetHelper = None,
     ):
         super().__init__(midi_helper=midi_helper, parent=parent)
         """
@@ -137,9 +210,7 @@ class PresetEditor(BasicEditor):
         self.setWindowTitle("Preset Editor")
         self.setMinimumSize(400, 400)
         # center_widget = QWidget()
-        main_vlayout = QVBoxLayout()
-        # self.setCentralWidget(center_widget)
-        self.setLayout(main_vlayout)
+
         JDXi.UI.Theme.apply_editor_style(self)
 
         self.title_label = QLabel("Presets:")
@@ -149,9 +220,8 @@ class PresetEditor(BasicEditor):
                 font-weight: bold;
             """
         )
-        title_layout = QHBoxLayout()
-        title_layout.addWidget(self.title_label)
-        main_vlayout.addLayout(title_layout)
+        title_layout = create_layout_with_items(vertical=False, items=[self.title_label])
+
         # Image digital
         self.image_label = QLabel()
         self.image_label.setAlignment(
@@ -161,68 +231,27 @@ class PresetEditor(BasicEditor):
         self.update_instrument_image()
 
         preset_group = self._create_preset_selection_group()
-        main_vlayout.addWidget(preset_group)
 
-        self.digital_synth_1_hlayout = QHBoxLayout()
-        main_vlayout.addLayout(self.digital_synth_1_hlayout)
+        self.digital_synth_1_icon = generate_icon_label()
 
-        self.digital_synth_1_icon = QLabel()
-        self.digital_synth_1_icon.setPixmap(
-            JDXi.UI.Icon.get_icon_pixmap(
-                JDXi.UI.Icon.PIANO, color=JDXi.UI.Style.FOREGROUND, size=40
-            )
-        )
-        self.digital_synth_1_hlayout.addWidget(self.digital_synth_1_icon)
+        self.digital_synth_1_title = label_digital("Digital Synth 1")
 
-        self.digital_synth_1_title = QLabel("Digital Synth 1")
-        self.digital_synth_1_hlayout.addWidget(self.digital_synth_1_title)
-        self.digital_synth_1_title.setStyleSheet(
-            f"""
-                font-size: 16px;
-                font-weight: bold;
-                color: {JDXi.UI.Style.ACCENT};
-            """
-        )
-        self.digital_synth_1_current_label = QLabel("Current Tone:")
-        self.digital_synth_1_hlayout.addWidget(self.digital_synth_1_current_label)
-        self.digital_synth_1_current_label.setStyleSheet(
-            f"""
-                font-size: 16px;
-                font-weight: bold;
-                color: {JDXi.UI.Style.ACCENT};
-            """
-        )
-        self.digital_synth_2_hlayout = QHBoxLayout()
-        main_vlayout.addLayout(self.digital_synth_2_hlayout)
+        self.digital_synth_1_current_label = label_digital("Current Tone:")
 
-        self.digital_synth_2_icon = QLabel()
-        self.digital_synth_2_icon.setPixmap(
-            JDXi.UI.Icon.get_icon_pixmap(
-                JDXi.UI.Icon.PIANO, color=JDXi.UI.Style.FOREGROUND, size=40
-            )
-        )
-        self.digital_synth_2_hlayout.addWidget(self.digital_synth_2_icon)
+        self.digital_synth_1_hlayout = create_layout_with_items(vertical=False,
+                                                                items=[self.digital_synth_1_icon,
+                                                                       self.digital_synth_1_title,
+                                                                       self.digital_synth_1_current_label])
 
-        self.digital_synth_2_title = QLabel("Digital Synth 2")
-        self.digital_synth_2_hlayout.addWidget(self.digital_synth_2_title)
-        self.digital_synth_2_title.setStyleSheet(
-            f"""
-                font-size: 16px;
-                font-weight: bold;
-                color: {JDXi.UI.Style.ACCENT};
-            """
-        )
-        self.digital_synth_2_current_label = QLabel("Current Tone:")
-        self.digital_synth_2_hlayout.addWidget(self.digital_synth_2_current_label)
-        self.digital_synth_2_current_label.setStyleSheet(
-            f"""
-                font-size: 16px;
-                font-weight: bold;  
-                color: {JDXi.UI.Style.ACCENT};
-            """
-        )
-        self.drum_kit_hlayout = QHBoxLayout()
-        main_vlayout.addLayout(self.drum_kit_hlayout)
+        self.digital_synth_2_icon = generate_icon_label()
+
+        self.digital_synth_2_title = label_digital("Digital Synth 2")
+        self.digital_synth_2_current_label = label_digital("Current Tone:")
+
+        self.digital_synth_2_hlayout = create_layout_with_items(vertical=False,
+                                                                items=[self.digital_synth_2_icon,
+                                                                       self.digital_synth_2_title,
+                                                                       self.digital_synth_2_current_label])
 
         self.drum_kit_icon = QLabel()
         self.drum_kit_icon.setPixmap(
@@ -230,27 +259,12 @@ class PresetEditor(BasicEditor):
                 JDXi.UI.Icon.DRUM, color=JDXi.UI.Style.FOREGROUND, size=40
             )
         )
-        self.drum_kit_hlayout.addWidget(self.drum_kit_icon)
-
-        self.drum_kit_title = QLabel("Drums")
-        self.drum_kit_hlayout.addWidget(self.drum_kit_title)
-        self.drum_kit_title.setStyleSheet(
-            f"""
-                font-size: 16px;
-                font-weight: bold;
-                color: {JDXi.UI.Style.ACCENT};
-            """
-        )
-        self.drum_kit_current_label = QLabel("Current Tone:")
-        self.drum_kit_hlayout.addWidget(self.drum_kit_current_label)
-        self.drum_kit_current_label.setStyleSheet(
-            f"""
-                font-size: 16px;
-                font-weight: bold;
-                color: {JDXi.UI.Style.ACCENT};
-            """
-        )
-        self.analog_synth_hlayout = QHBoxLayout()
+        self.drum_kit_title = label_digital("Drums")
+        self.drum_kit_current_label = label_digital("Current Tone:")
+        self.drum_kit_hlayout = create_layout_with_items(vertical=False,
+                                                         items=[self.drum_kit_icon,
+                                                                self.drum_kit_title,
+                                                                self.drum_kit_current_label])
 
         self.analog_synth_icon = QLabel()
         self.analog_synth_icon.setPixmap(
@@ -258,28 +272,20 @@ class PresetEditor(BasicEditor):
                 JDXi.UI.Icon.PIANO, color=JDXi.UI.Style.FOREGROUND
             ).pixmap(40, 40)
         )
-        self.analog_synth_hlayout.addWidget(self.analog_synth_icon)
+        self.analog_synth_title = label_analog("Analog Synth")
+        self.analog_synth_current_label = label_analog("Current Tone:")
+        self.analog_synth_hlayout = create_layout_with_items(
+            [self.analog_synth_title, self.analog_synth_icon, self.analog_synth_current_label])
 
-        main_vlayout.addLayout(self.analog_synth_hlayout)
+        main_vlayout = create_layout_with_items([title_layout,
+                                                 preset_group,
+                                                 self.digital_synth_1_hlayout,
+                                                 self.digital_synth_2_hlayout,
+                                                 self.drum_kit_hlayout,
+                                                 self.analog_synth_hlayout])
 
-        self.analog_synth_title = QLabel("Analog Synth")
-        self.analog_synth_hlayout.addWidget(self.analog_synth_title)
-        self.analog_synth_title.setStyleSheet(
-            f"""
-                font-size: 16px;
-                font-weight: bold;
-                color: {JDXi.UI.Style.ACCENT_ANALOG};
-            """
-        )
-        self.analog_synth_current_label = QLabel("Current Tone:")
-        self.analog_synth_hlayout.addWidget(self.analog_synth_current_label)
-        self.analog_synth_current_label.setStyleSheet(
-            f"""
-                font-size: 16px;
-                font-weight: bold;
-                color: {JDXi.UI.Style.ACCENT_ANALOG};
-            """
-        )
+        self.setLayout(main_vlayout)
+
         self._populate_presets()
         self.midi_helper.update_tone_name.connect(
             lambda tone_name, synth_type: self.update_tone_name_for_synth(
@@ -288,29 +294,30 @@ class PresetEditor(BasicEditor):
         )
 
     def _add_round_action_button(
-        self,
-        icon_enum: Any,
-        text: str,
-        slot: Any,
-        layout: QHBoxLayout,
-        *,
-        name: Optional[str] = None,
-        checkable: bool = False,
-    ) -> QPushButton:
+            self,
+            icon_enum: Any,
+            text: str,
+            slot: Any,
+            *,
+            name: Optional[str] = None,
+            checkable: bool = False,
+    ) -> tuple[QPushButton, QHBoxLayout | QVBoxLayout]:
         """Create a round button with icon + text label (same style as Transport)."""
         btn = create_jdxi_button("")
+        self._set_button_attrs(btn, checkable, name, slot)
+        pixmap = JDXi.UI.Icon.get_icon_pixmap(
+            icon_enum, color=JDXi.UI.Style.FOREGROUND, size=20
+        )
+        label_row, _ = create_jdxi_row(text, icon_pixmap=pixmap)
+        load_row = create_layout_with_items(start_stretch=True, end_stretch=True, items=[btn, label_row])
+        return btn, load_row
+
+    def _set_button_attrs(self, btn: QPushButton, checkable: bool, name: str | None, slot):
         btn.setCheckable(checkable)
         if slot is not None:
             btn.clicked.connect(slot)
         if name:
             setattr(self, f"{name}_button", btn)
-        layout.addWidget(btn)
-        pixmap = JDXi.UI.Icon.get_icon_pixmap(
-            icon_enum, color=JDXi.UI.Style.FOREGROUND, size=20
-        )
-        label_row, _ = create_jdxi_row(text, icon_pixmap=pixmap)
-        layout.addWidget(label_row)
-        return btn
 
     def _create_preset_selection_group(self) -> QGroupBox:
         """
@@ -318,96 +325,84 @@ class PresetEditor(BasicEditor):
 
         :return: QGroupBox
         """
-        # --- Program controls group
-        preset_group, preset_vlayout = create_group_with_layout(
-            label="Load a program", vertical=True
-        )
-        # Synth type selection combo box
-        self.digital_preset_type_combo = QComboBox()
-        self.digital_preset_type_combo.addItems(
-            [
-                PresetTitle.DIGITAL_SYNTH1,
-                PresetTitle.DIGITAL_SYNTH2,
-                PresetTitle.DRUMS,
-                PresetTitle.ANALOG_SYNTH,
-            ]
-        )
-        self.digital_preset_type_combo.currentIndexChanged.connect(
-            self.on_preset_type_changed
-        )
-        preset_vlayout.addWidget(self.digital_preset_type_combo)
-        # Search Box
+        self.digital_preset_type_combo = create_digital_preset_combo(slot=self.on_preset_type_changed)
 
-        self.search_box = QLineEdit()
+        self.search_box = self.create_search_box()
         search_row = create_layout_with_items([QLabel("Search:"), self.search_box])
-        self.search_box.setStyleSheet(JDXi.UI.Style.QLINEEDIT)
-        self.search_box.setPlaceholderText("Search presets...")
-        self.search_box.textChanged.connect(self._populate_presets)
-        search_row.addWidget(self.search_box)
-        preset_vlayout.addLayout(search_row)
-        self.digital_preset_label = QLabel("Preset")
-        preset_vlayout.addWidget(self.digital_preset_label)
-        # --- Program number selection combo box
-        self.preset_combo_box = QComboBox()
-        self.preset_combo_box.addItems([f"{i:02}" for i in range(1, 65)])
-        self.preset_combo_box.currentIndexChanged.connect(self.on_preset_number_changed)
-        preset_vlayout.addWidget(self.preset_combo_box)
-        self.genre_label = QLabel("Category")
-        preset_vlayout.addWidget(self.genre_label)
-        # --- Category selection combo box
-        self.category_combo_box = QComboBox()
-        self.category_combo_box.addItem("No Category Selected")
-        categories = set(
-            preset["category"] for preset in JDXi.UI.Preset.Digital.PROGRAM_CHANGE
-        )
-        self.category_combo_box.addItems(sorted(categories))
-        self.category_combo_box.currentIndexChanged.connect(self.on_category_changed)
-        preset_vlayout.addWidget(self.category_combo_box)
+        self.preset_combo_box = self.create_preset_combo()
+        preset_row = create_layout_with_items([QLabel("Preset:"), self.preset_combo_box])
+        self.category_combo_box = self.create_category_combo_box()
+        category_row = create_layout_with_items([QLabel("Category:"), self.category_combo_box])
+
         # Load Preset (round button + label, centered)
-        load_row = QHBoxLayout()
-        load_row.addStretch()
-        self.load_button = self._add_round_action_button(
+
+        self.load_button, load_row = self._add_round_action_button(
             JDXi.UI.Icon.FOLDER_NOTCH_OPEN,
             "Load Preset",
             self.load_preset_by_program_change,
-            load_row,
             name=None,
         )
-        load_row.addStretch()
-        preset_vlayout.addLayout(load_row)
+
+        preset_group, preset_vlayout = create_group_with_layout(
+            label="Load a program", vertical=True, items=[self.digital_preset_type_combo,
+                                                          search_row,
+                                                          preset_row,
+                                                          category_row,
+                                                          load_row]
+        )
         return preset_group
 
-    def on_preset_type_changed(
-        self, index: int
-    ) -> None:  # pylint: disable=unused-argument
+    def create_category_combo_box(self) -> QComboBox:
+        """Category selection combo box"""
+        categories = set(
+            preset["category"] for preset in JDXi.UI.Preset.Digital.PROGRAM_CHANGE
+        )
+        category_combo_box = create_combo_box(items=["No Category Selected", sorted(categories)],
+                                              slot=self.on_category_changed)
+        return category_combo_box
+
+    def create_search_box(self) -> QLineEdit:
+        """create search box"""
+        search_box = create_line_edit(style_sheet=JDXi.UI.Style.QLINEEDIT,
+                                      placeholder="Search presets...",
+                                      slot=self._populate_presets)
+        return search_box
+
+    def create_preset_combo(self):
+        """Program number selection combo box"""
+        preset_combo_box = create_combo_box(items=[f"{i:02}" for i in range(1, 65)],
+                                            slot=self.on_preset_number_changed)
+        return preset_combo_box
+
+    def _apply_preset_configuration(
+            self,
+            config: PresetConfiguration,
+    ) -> None:
+        """Apply configuration for the selected preset type."""
+        self.midi_channel = config.midi_channel
+        self.preset_list = config.preset_list
+        self.instrument_icon_folder = config.instrument_icon_folder
+        self.instrument_default_image = config.instrument_default_image
+
+    def on_preset_type_changed(self, index: int) -> None:
         """Handle preset type selection change."""
-        preset_type = self.digital_preset_type_combo.currentText()
-        log.message(f"preset_type: {preset_type}", scope=self.__class__.__name__)
-        if preset_type == PresetTitle.DIGITAL_SYNTH1:
-            self.midi_channel = MidiChannel.DIGITAL_SYNTH_1
-            self.preset_list = JDXiUIPreset.Digital.PROGRAM_CHANGE
-            self.instrument_icon_folder = "digital_synths"
-            self.instrument_default_image = "jdxi_vector.png"
-        elif preset_type == PresetTitle.DIGITAL_SYNTH2:
-            self.midi_channel = MidiChannel.DIGITAL_SYNTH_2
-            self.preset_list = JDXiUIPreset.Digital.PROGRAM_CHANGE
-            self.instrument_icon_folder = "digital_synths"
-            self.instrument_default_image = "jdxi_vector.png"
-        elif preset_type == PresetTitle.DRUMS:
-            self.midi_channel = MidiChannel.DRUM_KIT
-            self.preset_list = JDXiUIPreset.Drum.PROGRAM_CHANGE
-            self.instrument_icon_folder = "drum_kits"
-            self.instrument_default_image = "drums.png"
-        elif preset_type == PresetTitle.ANALOG_SYNTH:
-            self.midi_channel = MidiChannel.ANALOG_SYNTH
-            self.preset_list = JDXiUIPreset.Analog.PROGRAM_CHANGE
-            self.instrument_icon_folder = "analog_synths"
-            self.instrument_default_image = "analog.png"
+        preset_type = self.digital_preset_type_combo.itemData(index)
+
+        config = PRESET_CONFIGURATIONS.get(
+            preset_type,
+            PRESET_CONFIGURATIONS[PresetTitle.DIGITAL_SYNTH1],
+        )
+
+        log.message(
+            f"preset_type: {preset_type}",
+            scope=self.__class__.__name__,
+        )
+
+        self._apply_preset_configuration(config)
+
         self._populate_presets()
         self.update_category_combo_box_categories()
-        # Update image when preset type changes
-        if hasattr(self, "update_instrument_image"):
-            self.update_instrument_image()
+        self.update_instrument_image()
 
     def update_tone_name_for_synth(self, tone_name: str, synth_type: str) -> None:
         """
@@ -431,7 +426,7 @@ class PresetEditor(BasicEditor):
             )
 
     def load_preset_by_program_change(
-        self, preset_index: int
+            self, preset_index: int
     ) -> None:  # pylint: disable=unused-argument
         """
         Load a preset by program change.
@@ -553,23 +548,20 @@ class PresetEditor(BasicEditor):
         """
         # Update the category combo box
         categories = set(preset["category"] for preset in self.preset_list)
-        self.category_combo_box.blockSignals(True)  # Block signals during update
+        with blocked_signals(self.category_combo_box):
+            # Clear and update items
+            self.category_combo_box.clear()
+            self.category_combo_box.addItem(
+                "No Category Selected"
+            )  # Add the default option
+            self.category_combo_box.addItems(
+                sorted(categories)
+            )  # Add the sorted categories
 
-        # Clear and update items
-        self.category_combo_box.clear()
-        self.category_combo_box.addItem(
-            "No Category Selected"
-        )  # Add the default option
-        self.category_combo_box.addItems(
-            sorted(categories)
-        )  # Add the sorted categories
-
-        # Set the default selected index
-        self.category_combo_box.setCurrentIndex(
-            0
-        )  # Select "No Category Selected" as default
-
-        self.category_combo_box.blockSignals(False)  # Unblock signals after update
+            # Set the default selected index
+            self.category_combo_box.setCurrentIndex(
+                0
+            )  # Select "No Category Selected" as default
 
     def on_bank_changed(self, _: int) -> None:
         """Handle bank selection change."""

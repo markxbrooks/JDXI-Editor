@@ -7,16 +7,16 @@ from typing import Any, Optional
 from decologr import Decologr as log
 from PySide6.QtCore import Qt, QTimer
 from shiboken6 import isValid
-from PySide6.QtWidgets import QComboBox, QHBoxLayout, QLabel, QPushButton
+from PySide6.QtWidgets import QLabel, QPushButton
 
 from jdxi_editor.midi.channel.channel import MidiChannel
-from jdxi_editor.ui.common import JDXi, QVBoxLayout, QWidget
+from jdxi_editor.ui.common import JDXi, QWidget
 from jdxi_editor.ui.editors.helpers.preset import get_preset_parameter_value
 from jdxi_editor.ui.editors.helpers.widgets import create_jdxi_button, create_jdxi_row
+from jdxi_editor.ui.editors.preset.editor import create_digital_preset_combo
 from jdxi_editor.ui.editors.preset.type import PresetTitle
 from jdxi_editor.ui.preset.tone.lists import JDXiUIPreset
 from jdxi_editor.ui.preset.utils import convert_preset_dict_to_list
-from jdxi_editor.ui.style import JDXiUIDimensions, JDXiUIStyle
 from jdxi_editor.ui.widgets.combo_box.searchable_filterable import (
     SearchableFilterableComboBox,
 )
@@ -24,9 +24,9 @@ from jdxi_editor.ui.widgets.editor.helper import transfer_layout_items
 from jdxi_editor.ui.midi.selection_info import send_tone_with_expectation
 from jdxi_editor.ui.widgets.midi.selection_info_bar import (
     MidiSelectionInfoBar,
-    bind_program_midi_info,
     bind_tone_midi_info,
 )
+from picoui.helpers.layout import create_layout_with_items
 
 
 class PresetWidget(QWidget):
@@ -38,45 +38,21 @@ class PresetWidget(QWidget):
         self.midi_channel = None
         self.parent = parent
         self._actual_preset_list = []  # Will be set by _update_preset_combo_box()
-        preset_vlayout = QVBoxLayout()
-        preset_vlayout.setContentsMargins(
-            JDXi.UI.Style.PADDING,
-            JDXi.UI.Style.PADDING,
-            JDXi.UI.Style.PADDING,
-            JDXi.UI.Style.PADDING,
-        )
-        preset_vlayout.setSpacing(JDXi.UI.Style.SPACING)
-        self.setLayout(preset_vlayout)
 
-        # Add icon row at the top (centered with stretch on both sides)
-        icon_row_container = QHBoxLayout()
-        icon_row_container.addStretch()
         icon_row = JDXi.UI.Icon.create_generic_musical_icon_row()
+        # Add icon row at the top (centered with stretch on both sides)
+        icon_row_container = create_layout_with_items(start_stretch=True)
 
         transfer_layout_items(icon_row, icon_row_container)
         icon_row_container.addStretch()
-        preset_vlayout.addLayout(icon_row_container)
-        preset_vlayout.addSpacing(10)  # Add spacing after icon row
 
         self.image_label = QLabel()
         self.image_label.setAlignment(
             Qt.AlignmentFlag.AlignVCenter
         )  # Center align the image
-        preset_vlayout.addWidget(self.image_label)
+
         # Synth type selection combo box
-        self.digital_preset_type_combo = QComboBox()
-        self.digital_preset_type_combo.addItems(
-            [
-                PresetTitle.DIGITAL_SYNTH1,
-                PresetTitle.DIGITAL_SYNTH2,
-                PresetTitle.DRUMS,
-                PresetTitle.ANALOG_SYNTH,
-            ]
-        )
-        self.digital_preset_type_combo.currentIndexChanged.connect(
-            self.on_preset_type_changed
-        )
-        preset_vlayout.addWidget(self.digital_preset_type_combo)
+        self.digital_preset_type_combo = create_digital_preset_combo(slot=self.on_preset_type_changed)
 
         # Create SearchableFilterableComboBox for preset selection
         # Initialize with empty data - will be populated when preset type is selected
@@ -90,10 +66,7 @@ class PresetWidget(QWidget):
             show_category=True,
             search_placeholder="Search presets...",
         )
-        preset_vlayout.addWidget(self.preset_combo_box)
-
         self.preset_midi_info_bar = MidiSelectionInfoBar()
-        preset_vlayout.addWidget(self.preset_midi_info_bar)
         self._preset_midi_controller = None
 
         # Initialize the combo box with default preset type (Digital Synth 1)
@@ -103,33 +76,49 @@ class PresetWidget(QWidget):
         QTimer.singleShot(0, self, self._update_preset_combo_box)
 
         # Load Preset (round button + icon + label, centered)
-        load_preset_row = QHBoxLayout()
-        load_preset_row.addStretch()
-        self.load_button = self._add_round_action_button(
+
+        self.load_button, label_row = self._add_round_action_button(
             JDXi.UI.Icon.FOLDER_NOTCH_OPEN,
             "Load Preset",
             lambda: self.load_preset_by_program_change(),
-            load_preset_row,
             name="load",
         )
-        load_preset_row.addStretch()
-        preset_vlayout.addLayout(load_preset_row)
+        load_preset_row = create_layout_with_items(vertical=False,
+                                                   start_stretch=True,
+                                                   end_stretch=True,
+                                                   items=[self.load_button, label_row])
 
-        preset_vlayout.addStretch()  # Squish content upwards
+        spacing_layout = create_layout_with_items(spacing=10)
+        spacing_layout.addSpacing(10)  # Add spacing after icon row
+
+        preset_vlayout = create_layout_with_items(vertical=True, margins=(
+            JDXi.UI.Style.PADDING,
+            JDXi.UI.Style.PADDING,
+            JDXi.UI.Style.PADDING,
+            JDXi.UI.Style.PADDING), spacing=JDXi.UI.Style.SPACING, items=[icon_row_container,
+                                                                          spacing_layout,
+                                                                          self.image_label,
+                                                                          self.digital_preset_type_combo,
+                                                                          self.preset_midi_info_bar,
+                                                                          self.preset_combo_box,
+                                                                          self.preset_midi_info_bar,
+                                                                          load_preset_row
+                                                                          ], end_stretch=True
+        )
+        self.setLayout(preset_vlayout)
 
         # Connect combo box valueChanged to load preset directly (optional)
         # self.preset_combo_box.valueChanged.connect(self.load_preset_by_program_change)
 
     def _add_round_action_button(
-        self,
-        icon_enum: Any,
-        text: str,
-        slot: Any,
-        layout: QHBoxLayout,
-        *,
-        name: Optional[str] = None,
-        checkable: bool = False,
-    ) -> QPushButton:
+            self,
+            icon_enum: Any,
+            text: str,
+            slot: Any,
+            *,
+            name: Optional[str] = None,
+            checkable: bool = False,
+    ) -> tuple[QPushButton, QWidget]:
         """Create a round button with icon + text label (same style as Transport)."""
         btn = create_jdxi_button("")
         btn.setCheckable(checkable)
@@ -137,13 +126,11 @@ class PresetWidget(QWidget):
             btn.clicked.connect(slot)
         if name:
             setattr(self, f"{name}_button", btn)
-        layout.addWidget(btn)
         pixmap = JDXi.UI.Icon.get_icon_pixmap(
             icon_enum, color=JDXi.UI.Style.FOREGROUND, size=20
         )
         label_row, _ = create_jdxi_row(text, icon_pixmap=pixmap)
-        layout.addWidget(label_row)
-        return btn
+        return btn, label_row
 
     def load_preset_by_program_change(self, preset_id: str = None) -> None:
         """
