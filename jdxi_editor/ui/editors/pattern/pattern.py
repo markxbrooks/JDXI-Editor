@@ -202,7 +202,7 @@ class PatternSequenceEditor(PatternUI):
         self.clear_pattern()
         self._update_title_upper()  # the tempo is only written when it changes
         # --- Load file
-        self._load_from_midi_file_editor_if_available()
+        self.load_from_midi_file_editor_if_available()
         # If MidiFileEditor is provided and has a loaded file, load it
         if self.midi_file_editor and hasattr(self.midi_file_editor, "midi_state"):
             if self.midi_file_editor.midi_state.file:
@@ -230,7 +230,7 @@ class PatternSequenceEditor(PatternUI):
         mark_editor_body(self)
         self.setStyleSheet(JDXi.UI.PatternEditor.editor_stylesheet())
 
-    def _load_from_midi_file_editor_if_available(self) -> None:
+    def load_from_midi_file_editor_if_available(self) -> None:
         """Load from MidiFileEditor if it has a file."""
         self.clear_pattern()
         if self.midi_file_editor and hasattr(self.midi_file_editor, "midi_state"):

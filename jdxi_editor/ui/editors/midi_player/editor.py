@@ -2173,16 +2173,16 @@ class MidiFilePlayer(SynthEditor):
                 f"Found Pattern Sequencer for file load: {pattern_editor is not None}"
             )
             if pattern_editor:
-                if hasattr(pattern_editor, "_load_from_midi_file_editor"):
+                if hasattr(pattern_editor, "load_from_midi_file_editor"):
                     log.message("Notifying Pattern Sequencer of MIDI file load")
                     # Pass self (MidiFileEditor) directly to ensure the reference is available
-                    pattern_editor._load_from_midi_file_editor(midi_file_editor=self)
+                    pattern_editor.load_from_midi_file_editor(midi_file_editor=self)
                 elif hasattr(pattern_editor, "set_midi_file_editor"):
                     # If Pattern Sequencer doesn't have the reference, set it first
                     log.message("Setting MidiFileEditor reference in Pattern Sequencer")
                     pattern_editor.set_midi_file_editor(self)
-                    if hasattr(pattern_editor, "_load_from_midi_file_editor"):
-                        pattern_editor._load_from_midi_file_editor(
+                    if hasattr(pattern_editor, "load_from_midi_file_editor"):
+                        pattern_editor.load_from_midi_file_editor(
                             midi_file_editor=self
                         )
                 else:
