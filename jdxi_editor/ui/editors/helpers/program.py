@@ -250,7 +250,7 @@ def calculate_midi_values(bank: str, program_number: int) -> tuple[int, int, int
     return wire.msb, wire.lsb, wire.pc
 
 
-def calculate_index(bank: str, program_number: int) -> int:
+def calculate_index(bank: str, program_number: int) -> int | None:
     """
     Calculate the index based on bank and program number
 
@@ -266,7 +266,7 @@ def calculate_index(bank: str, program_number: int) -> int:
         log.error(f"Error {ex} occurred calculating index")
 
 
-def get_msb_lsb_pc(program_number: int) -> tuple[int, int, int]:
+def get_msb_lsb_pc(program_number: int) -> tuple[int, int, int] | None:
     """
     Get MSB, LSB, and PC values for a program at the given index.
 
