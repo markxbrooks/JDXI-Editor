@@ -3,6 +3,7 @@ MIDI Player for JDXI Editor
 """
 
 import time
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Callable, Optional
 
@@ -115,6 +116,17 @@ class MidiFileAttrs:
     """Midi File Attributes"""
 
     TICKS_PER_BEAT = "ticks_per_beat"
+
+
+@contextmanager
+def temporarily_disabled(widget: QWidget) -> Iterator[None]:
+    """Temporarily disable a widget, restoring its previous state."""
+    was_enabled = widget.isEnabled()
+    widget.setEnabled(False)
+    try:
+        yield
+    finally:
+        widget.setEnabled(was_enabled)
 
 
 class MidiFilePlayer(SynthEditor):
@@ -2064,9 +2076,8 @@ class MidiFilePlayer(SynthEditor):
         :return: None
         Reset the position slider and label to initial state.
         """
-        self.midi_file.position_slider.setEnabled(False)
-        self.midi_file.position_slider.setValue(0)
-        self.midi_file.position_slider.setEnabled(True)
+        with temporarily_disabled(self.midi_file.position_slider):
+            self.midi_file.position_slider.setValue(0)
         self.midi_file.position_slider.setRange(
             0, int(self.midi_state.file_duration_seconds)
         )
