@@ -146,33 +146,7 @@ from jdxi_editor.ui.windows.patch.manager import PatchManager
 from jdxi_editor.utils.file import documentation_file_path, os_file_open
 from picoui.signals.signals_blocked import blocked_signals
 
-
-class EditorType:
-    MIDI_PLAYER = "midi_player"
-    PROGRAM = "program"
-    PRESET = "preset"
-    PATTERN = "pattern"
-    EFFECTS = "effects"
-    ARPEGGIATOR = "arpeggio"
-    DRUM_KIT = "drums"
-    ANALOG_SYNTH = "analog"
-    DIGITAL_SYNTH_2 = "digital2"
-    DIGITAL_SYNTH_1 = "digital1"
-    VOCAL_FX = "vocal_fx"
-
-    ALL = [
-            PROGRAM,
-            DIGITAL_SYNTH_1,
-            DIGITAL_SYNTH_2,
-            ANALOG_SYNTH,
-            DRUM_KIT,
-            ARPEGGIATOR,
-            ARPEGGIATOR,
-            EFFECTS,
-            VOCAL_FX,
-            PATTERN,
-            MIDI_PLAYER,
-        ]
+from jdxi_editor.ui.windows.jdxi.editor_type import EditorType
 
 
 DOCUMENTATION_URL = "https://markxbrooks.github.io/JDXI-Editor/"

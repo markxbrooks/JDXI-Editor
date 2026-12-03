@@ -22,7 +22,7 @@ from jdxi_editor.ui.windows.jdxi.containers import (
     add_effects_container,
     add_favorite_button_container,
     add_octave_and_arp_buttons,
-    add_program_container,
+    add_tone_program_container,
     add_sequencer_container,
     add_slider_container,
     add_title_container,
@@ -32,7 +32,7 @@ from jdxi_editor.ui.windows.jdxi.containers import (
     create_tone_buttons_row,
 )
 from jdxi_editor.ui.windows.jdxi.containers.sequencer import STEP_PITCH, STEPS_INSET
-from jdxi_editor.ui.windows.jdxi.instrument import EditorType
+from jdxi_editor.ui.windows.jdxi.editor_type import EditorType
 
 _UI = Path(__file__).with_name("instrument_panel.ui")
 
@@ -238,8 +238,8 @@ def build_faceplate(window) -> InstrumentFaceplate:
         lambda: window.show_editor(EditorType.EFFECTS),
     )
 
-    window.program_down_button, window.program_up_button = add_program_container(
-        _host(form, "program_host"), create_program_buttons_row
+    window.program_down_button, window.program_up_button = add_tone_program_container(
+        _host(form, "program_host"), create_program_buttons_row, label_text="Program"
     )
     window.tone_down_button, window.tone_up_button = add_tone_container(
         _host(form, "tone_host"),

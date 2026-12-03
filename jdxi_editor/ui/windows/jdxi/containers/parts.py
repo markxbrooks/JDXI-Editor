@@ -3,6 +3,7 @@ from PySide6.QtWidgets import QButtonGroup, QLabel, QVBoxLayout, QWidget
 
 from jdxi_editor.core.jdxi import JDXi
 from jdxi_editor.core.synth.type import JDXiSynth
+from jdxi_editor.ui.windows.jdxi.editor_type import EditorType
 from jdxi_editor.ui.windows.jdxi.helpers.button_row import create_button_row
 from picoui.helpers.layout import create_layout_with_items
 from picoui.specs.widgets import ButtonSpec
@@ -58,7 +59,7 @@ def create_parts_container(
         button_group.addButton(b)
     button_group.setExclusive(True)
 
-    parts_layout = create_layout_with_items(vertical=True,
+    _parts_layout = create_layout_with_items(vertical=True,
                                             parent=parts_container,
                                             margins=(11, 11, 14, 11),
                                             spacing=3,
@@ -72,9 +73,9 @@ def create_parts_container(
     parts_container.setStyleSheet(panel_rules())
 
     return parts_container, {
-        "digital1": digital1_button,
-        "digital2": digital2_button,
-        "analog": analog_button,
-        "drums": drums_button,
-        "arp": arp_button,
+        EditorType.DIGITAL_SYNTH_1: digital1_button,
+        EditorType.DIGITAL_SYNTH_2: digital2_button,
+        EditorType.ANALOG_SYNTH: analog_button,
+        EditorType.DRUM_KIT: drums_button,
+        EditorType.ARPEGGIATOR: arp_button,
     }

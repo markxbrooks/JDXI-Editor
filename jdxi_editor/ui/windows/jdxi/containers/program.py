@@ -7,49 +7,40 @@ from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWi
 
 from jdxi_editor.core.jdxi import JDXi
 from jdxi_editor.ui.style.editor_style import panel_rules
+from jdxi_editor.ui.windows.jdxi.containers.helper import create_tone_program_label, create_tone_program_button
+from picoui.helpers import create_layout_with_items
 
 
-def add_program_container(program_container: QWidget, create_program_buttons_row):
+def add_tone_program_container(program_container: QWidget, create_program_buttons_row, label_text):
     """add the program buttons to ``program_container``"""
-    program_container_layout = QVBoxLayout(program_container)
-    program_container_layout.setSpacing(4)
 
-    program_label_layout = QHBoxLayout()
-    program_label_layout.setSpacing(1)
-    program_label = QLabel("Program")
-    program_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-    program_label.setStyleSheet(panel_rules())
-    program_label_layout.addWidget(program_label)
-    program_container_layout.addLayout(program_label_layout)
-    program_layout = QHBoxLayout()
-    program_layout.setSpacing(3)
+    program_label = create_tone_program_label(label_text)
+
+    program_label_layout = create_layout_with_items(vertical=False, spacing=1, items=[program_label])
+
     program_row, program_down_button, program_up_button = create_program_buttons_row()
-    program_layout.addLayout(program_row)
-    program_container_layout.addLayout(program_layout)
+    program_layout = create_layout_with_items(vertical=False, spacing=3, items=[program_row])
+
+    _program_container_layout = create_layout_with_items(vertical=True,
+                                                         parent=program_container,
+                                                         spacing=4,
+                                                         items=[program_label_layout, program_layout])
+
     return program_down_button, program_up_button
 
 
 def create_program_buttons_row():
     """create program navigation buttons"""
-    program_down_button = QPushButton("-")
-    program_spacer = QLabel(" ")
-    program_up_button = QPushButton("+")
-
     # create program up button
-    program_up_button.setFixedSize(25, 25)
-    program_up_button.setStyleSheet(JDXi.UI.Style.BUTTON_ROUND_SMALL)
-    program_up_button.setToolTip("Program Up: Navigate to the next program")
+    program_up_button = create_tone_program_button(label="+", tip="Program Up: Navigate to the next program")
 
     # create program down button
-    program_down_button.setFixedSize(25, 25)
-    program_down_button.setStyleSheet(JDXi.UI.Style.BUTTON_ROUND_SMALL)
-    program_down_button.setToolTip("Program Down: Navigate to the previous program")
+    program_down_button = create_tone_program_button(label="-", tip="Program Down: Navigate to the previous program")
 
     # create program layout
-    program_layout = QHBoxLayout()
-    program_layout.addStretch()
-    program_layout.addWidget(program_down_button)
-    program_layout.addWidget(program_spacer)
-    program_layout.addWidget(program_up_button)
-    program_layout.addStretch()
+    program_layout = create_layout_with_items(vertical=False,
+                                              start_stretch=True,
+                                              end_stretch=True,
+                                              items=[program_down_button, program_up_button])
+
     return program_layout, program_down_button, program_up_button

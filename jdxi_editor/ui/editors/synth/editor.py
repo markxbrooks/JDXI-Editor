@@ -27,7 +27,6 @@ from enum import Enum
 from typing import Any, Optional
 
 from decologr import Decologr as log
-from decologr import LogMixin
 from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtGui import QKeySequence, QPixmap, QShortcut, QShowEvent
 from PySide6.QtWidgets import QWidget
@@ -103,7 +102,7 @@ def get_editor_target(msb: int, umb: int) -> str:
     return JDXiSysExOffsetTemporaryToneUMB(umb).name
 
 
-class SynthEditor(SynthBase, LogMixin):
+class SynthEditor(SynthBase):
     """Base class for all editor windows"""
 
     parameter_received = Signal(list, int)  # address, value
