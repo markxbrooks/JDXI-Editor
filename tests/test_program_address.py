@@ -2,7 +2,7 @@
 
 import pytest
 
-from jdxi_editor.midi.program.address import ProgramAddress, ProgramBank
+from jdxi_editor.midi.program.address import BankMapping, ProgramAddress, ProgramBank
 from jdxi_editor.ui.editors.helpers.program import calculate_midi_values
 
 # letter, catalogue slot, (msb, lsb, wire program)
@@ -28,6 +28,21 @@ def test_bank_wire_address(letter, number, expected):
 
 def test_first_program_wrapper_matches_the_address():
     assert calculate_midi_values("A", 1) == (85, 64, 0)
+
+
+def test_bank_a_names_its_mapping():
+    assert ProgramBank.A.value == BankMapping(lsb=64, program_offset=0)
+    assert ProgramBank.A.lsb == 64
+    assert ProgramBank.A.program_offset == 0
+
+
+@pytest.mark.parametrize(
+    "lsb,offset",
+    [(128, 0), (64, 128)],
+)
+def test_illegal_mapping_raises(lsb, offset):
+    with pytest.raises(ValueError):
+        BankMapping(lsb=lsb, program_offset=offset)
 
 
 def test_unknown_letter_raises():

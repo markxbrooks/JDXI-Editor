@@ -10,21 +10,51 @@ from enum import Enum
 from jdxi_editor.midi.value import MidiValue, midi_value
 
 
+def _whole_number(value: object, name: str) -> int:
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise ValueError(f"{name} must be an integer, got {value!r}")
+    return value
+
+
+@dataclass(frozen=True)
+class BankMapping:
+    """LSB and catalogue offset for one JD-Xi program bank."""
+
+    lsb: int
+    program_offset: int
+
+    def __post_init__(self) -> None:
+        lsb = _whole_number(self.lsb, "LSB")
+        offset = _whole_number(self.program_offset, "program offset")
+        if not 0 <= lsb <= 127:
+            raise ValueError(f"LSB must be between 0 and 127, got {lsb}")
+        for slot in (1, 64):
+            wire = slot + offset - 1
+            if not 0 <= wire <= 127:
+                raise ValueError(
+                    f"program offset {offset} puts slot {slot} outside a MIDI byte"
+                )
+
+
 class ProgramBank(Enum):
     """One JD-Xi program bank. The member name is the bank letter."""
 
-    A = (64, 0)
-    B = (64, 64)
-    C = (65, 0)
-    D = (65, 64)
-    E = (0, 0)
-    F = (0, 64)
-    G = (1, 0)
-    H = (1, 64)
+    A = BankMapping(lsb=64, program_offset=0)
+    B = BankMapping(lsb=64, program_offset=64)
+    C = BankMapping(lsb=65, program_offset=0)
+    D = BankMapping(lsb=65, program_offset=64)
+    E = BankMapping(lsb=0, program_offset=0)
+    F = BankMapping(lsb=0, program_offset=64)
+    G = BankMapping(lsb=1, program_offset=0)
+    H = BankMapping(lsb=1, program_offset=64)
 
-    def __init__(self, lsb: int, program_offset: int) -> None:
-        self.lsb = lsb
-        self.program_offset = program_offset
+    @property
+    def lsb(self) -> int:
+        return self.value.lsb
+
+    @property
+    def program_offset(self) -> int:
+        return self.value.program_offset
 
     @property
     def label(self) -> str:
@@ -68,6 +98,11 @@ class ProgramAddress:
             raise ValueError(f"Program number must be between 1 and 64, got {number!r}")
 
     @property
+    def pc(self) -> int:
+        """The 0-based Program Change. Callers must not subtract 1 again."""
+        return self.program_number + self.bank.program_offset - 1
+
+    @property
     def midi_address(self) -> MidiProgramAddress:
         """
         The wire address.
@@ -77,5 +112,5 @@ class ProgramAddress:
         return MidiProgramAddress(
             msb=midi_value(self.MSB),
             lsb=midi_value(self.bank.lsb),
-            pc=midi_value(self.program_number + self.bank.program_offset - 1),
+            pc=midi_value(self.pc),
         )
