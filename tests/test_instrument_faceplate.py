@@ -26,6 +26,7 @@ from jdxi_editor.midi.data.control_change.digital import DigitalControlChange
 from jdxi_editor.ui.image.instrument import PANEL_INSET, PANEL_SPLIT_GAP, PANEL_SPLIT_X
 from jdxi_editor.ui.widgets.midi.slider.filter.cutoff import FilterCutoffSlider
 from jdxi_editor.ui.widgets.rotary import ControlChangeRotary
+from jdxi_editor.ui.windows.jdxi.editor_type import EditorType
 from jdxi_editor.ui.windows.jdxi.panel import HOSTS, build_faceplate, load_instrument_form
 
 #: x, y, width, height of each host on the 1000 x 230 panel
@@ -52,11 +53,11 @@ def _window() -> QWidget:
     window.current_synth_type = JDXiSynth.DIGITAL_SYNTH_1
     window.show_editor = Mock()
     window._midi_send_octave = Mock()
-    window._preset_previous = Mock()
-    window._preset_next = Mock()
-    window._show_favorite_context_menu = Mock()
-    window._save_favorite = Mock()
-    window._select_synth = Mock()
+    window.preset_previous = Mock()
+    window.preset_next = Mock()
+    window.show_favorite_context_menu = Mock()
+    window.save_favorite = Mock()
+    window.select_synth = Mock()
     return window
 
 
@@ -88,7 +89,14 @@ def _sliders(window) -> list:
 
 
 def _part_buttons(window) -> list:
-    return [window.part_buttons[key] for key in ("digital1", "digital2", "drums", "analog", "arp")]
+    keys = (
+        EditorType.DIGITAL_SYNTH_1,
+        EditorType.DIGITAL_SYNTH_2,
+        EditorType.DRUM_KIT,
+        EditorType.ANALOG_SYNTH,
+        EditorType.ARPEGGIATOR,
+    )
+    return [window.part_buttons[key] for key in keys]
 
 
 def _controls(window) -> list:

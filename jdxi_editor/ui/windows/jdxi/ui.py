@@ -25,7 +25,7 @@ from typing import Callable, Optional, Union
 from decologr import Decologr as log
 from PySide6.QtCore import QSettings, Qt
 from PySide6.QtGui import QAction, QIcon, QKeySequence
-from PySide6.QtWidgets import QHBoxLayout, QLabel, QLayout, QMainWindow, QMessageBox
+from PySide6.QtWidgets import QLabel, QLayout, QMainWindow, QMessageBox
 
 from jdxi_editor.core.synth.factory import create_synth_data
 from jdxi_editor.core.synth.type import JDXiSynth

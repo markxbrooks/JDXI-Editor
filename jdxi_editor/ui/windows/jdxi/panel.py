@@ -22,16 +22,15 @@ from jdxi_editor.ui.windows.jdxi.containers import (
     add_effects_container,
     add_favorite_button_container,
     add_octave_and_arp_buttons,
-    add_tone_program_container,
     add_sequencer_container,
     add_slider_container,
     add_title_container,
-    add_tone_container,
-    create_parts_container,
-    create_program_buttons_row,
-    create_tone_buttons_row,
+    create_parts_container
 )
+from jdxi_editor.ui.windows.jdxi.containers.helper import add_tone_program_container
+from jdxi_editor.ui.windows.jdxi.containers.program import build_program_button_specs
 from jdxi_editor.ui.windows.jdxi.containers.sequencer import STEP_PITCH, STEPS_INSET
+from jdxi_editor.ui.windows.jdxi.containers.tone import build_tone_button_specs
 from jdxi_editor.ui.windows.jdxi.editor_type import EditorType
 
 _UI = Path(__file__).with_name("instrument_panel.ui")
@@ -237,16 +236,17 @@ def build_faceplate(window) -> InstrumentFaceplate:
         lambda: window.show_editor(EditorType.VOCAL_FX),
         lambda: window.show_editor(EditorType.EFFECTS),
     )
-
+    program_down_button_spec, program_up_button_spec = build_program_button_specs()
     window.program_down_button, window.program_up_button = add_tone_program_container(
-        _host(form, "program_host"), create_program_buttons_row, label_text="Program"
+        _host(form, "program_host"), label_text="Program", down_button_spec=program_down_button_spec, up_button_spec=program_up_button_spec
     )
-    window.tone_down_button, window.tone_up_button = add_tone_container(
-        _host(form, "tone_host"),
-        create_tone_buttons_row,
-        window.preset_previous,
-        window.preset_next,
+    tone_down_button_spec, tone_up_button_spec = build_tone_button_specs()
+    window.tone_down_button, window.tone_up_button = add_tone_program_container(
+        _host(form, "tone_host"), label_text="Tone", down_button_spec=tone_down_button_spec, up_button_spec=tone_up_button_spec
     )
+    # --- Connect buttons to functions
+    window.tone_down_button.clicked.connect(window.preset_previous)
+    window.tone_up_button.clicked.connect(window.preset_next)
     window.sequencer_buttons = add_sequencer_container(
         _host(form, "sequencer_host"),
         midi_helper=helper,
