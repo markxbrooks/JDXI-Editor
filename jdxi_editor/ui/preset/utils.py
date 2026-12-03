@@ -53,6 +53,6 @@ def get_preset_values(preset_index: int, preset_list=JDXi.UI.Preset.Digital.LIST
         log.message(f"Could not retrieve preset parameters for program {preset_index}")
         return None, None, None
 
-    msb, lsb, program = preset.address.midi_address
-    log.message(f"Retrieved MSB, LSB, PC: {msb}, {lsb}, {program}")
-    return msb, lsb, program
+    wire = preset.address.midi_address
+    log.message(f"Retrieved MSB, LSB, PC: {wire.msb}, {wire.lsb}, {wire.pc}")
+    return wire.msb, wire.lsb, wire.pc

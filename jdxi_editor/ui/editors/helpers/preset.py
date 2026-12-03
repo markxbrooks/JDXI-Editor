@@ -143,8 +143,8 @@ def resolve_digital_cheat_preset_midi(
     msb = get_preset_parameter_value("msb", program_number, preset_list)
     lsb = get_preset_parameter_value("lsb", program_number, preset_list)
     pc = get_preset_parameter_value("pc", program_number, preset_list)
-    bank_msb, bank_lsb, midi_pc = preset.address.midi_address
-    return msb, lsb, pc, bank_msb, bank_lsb, midi_pc
+    wire = preset.address.midi_address
+    return msb, lsb, pc, wire.msb, wire.lsb, wire.pc
 
 
 def load_digital_cheat_preset_on_analog(

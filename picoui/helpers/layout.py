@@ -195,16 +195,35 @@ def create_vertical_layout(
     return layout
 
 
-def create_form_layout(parent: Optional[QWidget] = None) -> QFormLayout:
+def create_form_with_items(parent=None,
+                           items: dict[str, QWidget] | None = None,
+                           spacing: int = 4):
+    form = create_form_layout(parent=parent, spacing=spacing)
+    if items:
+        for k, v in items.items():
+            form.addRow(k, v)
+    return form
+
+
+def create_form_layout(
+    parent: Optional[QWidget] = None,
+    spacing: int = 4,
+    margins: Union[QMargins, tuple[int, int, int, int]] = (0, 0, 0, 0),
+) -> QFormLayout:
     """
     Create a form layout with zero margins and small spacing.
 
+    :param margins: QMargins, or four integers (left, top, right, bottom)
+    :param spacing: int default 4
     :param parent: Optional parent widget.
     :return: QFormLayout.
     """
     layout = QFormLayout(parent)
-    layout.setContentsMargins(0, 0, 0, 0)
-    layout.setSpacing(4)
+    if isinstance(margins, QMargins):
+        layout.setContentsMargins(margins)
+    else:
+        layout.setContentsMargins(*margins)
+    layout.setSpacing(spacing)
     return layout
 
 

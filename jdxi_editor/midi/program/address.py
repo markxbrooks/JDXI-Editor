@@ -7,6 +7,7 @@ MSB 85, with the letter selecting the LSB and the program offset.
 from dataclasses import dataclass
 from enum import Enum
 
+from jdxi_editor.midi.bank import Bank
 from jdxi_editor.midi.value import MidiValue, midi_value
 
 
@@ -72,11 +73,32 @@ class ProgramBank(Enum):
 
 @dataclass(frozen=True)
 class MidiProgramAddress:
-    """Bank select and Program Change as they go on the wire."""
+    """
+    Bank select and Program Change as they go on the wire.
 
-    msb: MidiValue
-    lsb: MidiValue
+    The bank carries CC#0 and CC#32 and validates them; ``msb`` and ``lsb``
+    read through to it, so callers may keep using all three names.
+    """
+
+    bank: Bank
     pc: MidiValue
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "pc", midi_value(int(self.pc)))
+
+    @property
+    def msb(self) -> int:
+        """The bank select MSB, sent as CC#0."""
+        return self.bank.msb
+
+    @property
+    def lsb(self) -> int:
+        """The bank select LSB, sent as CC#32."""
+        return self.bank.lsb
+
+    def __str__(self) -> str:
+        """Return a human-readable wire address."""
+        return f"{self.bank} - {self.pc}"
 
 
 @dataclass(frozen=True)
@@ -110,7 +132,6 @@ class ProgramAddress:
         ``pc`` is already 0-based. Callers must not subtract 1 again.
         """
         return MidiProgramAddress(
-            msb=midi_value(self.MSB),
-            lsb=midi_value(self.bank.lsb),
+            bank=Bank(msb=self.MSB, lsb=self.bank.lsb),
             pc=midi_value(self.pc),
         )

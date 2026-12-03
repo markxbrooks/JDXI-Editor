@@ -13,13 +13,12 @@ from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
     QDialogButtonBox,
-    QFormLayout,
     QLabel,
-    QVBoxLayout,
     QWidget,
 )
 
 from jdxi_editor.midi.bank import Bank
+from jdxi_editor.midi.program.address import MidiProgramAddress
 from jdxi_editor.ui.midi.selection_info import MidiWireInfo
 from jdxi_editor.ui.preset.model import (
     PRESET_SOURCES,
@@ -32,6 +31,7 @@ from jdxi_editor.ui.widgets.combo_box.searchable_filterable import (
     SearchableFilterableComboBox,
 )
 from jdxi_editor.ui.widgets.midi.selection_info_bar import MidiSelectionInfoBar
+from picoui.helpers.layout import create_layout_with_items, create_form_layout, create_form_with_items
 
 # 0-based channel -> preset type to offer when the current program is not a preset
 DEFAULT_SOURCE_FOR_CHANNEL = {2: PresetSource.ANALOG, 9: PresetSource.DRUMS}
@@ -47,12 +47,12 @@ class ProgramChangeDialog(QDialog):
     """Choose the channel and JD-Xi preset for a program change."""
 
     def __init__(
-        self,
-        *,
-        channel: int,
-        bank: Bank,
-        program: int,
-        parent: Optional[QWidget] = None,
+            self,
+            *,
+            channel: int,
+            bank: Bank,
+            program: int,
+            parent: Optional[QWidget] = None,
     ):
         """
         :param channel: Current channel (0-15)
@@ -98,29 +98,30 @@ class ProgramChangeDialog(QDialog):
         self.info_bar = MidiSelectionInfoBar()
         current = QLabel(f"Current: CC#0 {bank.msb} · CC#32 {bank.lsb} · PC {program}")
 
-        form = QFormLayout()
-        form.addRow("Channel", self.channel_combo)
-        form.addRow("Type", self.type_combo)
-        form.addRow(self.preset_combo)  # has its own Category / Search / Preset rows
+        form = create_form_with_items(items={"Channel": self.channel_combo,
+                                             "Type": self.type_combo,
+                                             "Preset": self.preset_combo})
 
-        buttons = QDialogButtonBox(
-            QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
-        )
-        buttons.accepted.connect(self.accept)
-        buttons.rejected.connect(self.reject)
+        buttons = self.create_button_box()
         self.ok_button = buttons.button(QDialogButtonBox.StandardButton.Ok)
 
-        layout = QVBoxLayout(self)
-        layout.addWidget(current)
-        layout.addLayout(form)
-        layout.addWidget(self.info_bar)
-        layout.addWidget(buttons)
+        _layout = create_layout_with_items(parent=self,
+                                           items=[current, form, self.info_bar, buttons])
 
         self._select_current(channel, bank, program)
         self.type_combo.currentIndexChanged.connect(self._on_type_changed)
         self.channel_combo.currentIndexChanged.connect(self._update_info)
         self.preset_combo.valueChanged.connect(self._update_info)
         self._update_info()
+
+    def create_button_box(self) -> QDialogButtonBox:
+        """create button box"""
+        buttons = QDialogButtonBox(
+            QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
+        )
+        buttons.accepted.connect(self.accept)
+        buttons.rejected.connect(self.reject)
+        return buttons
 
     # --- Population -----------------------------------------------------------
 
@@ -136,12 +137,12 @@ class ProgramChangeDialog(QDialog):
             values=list(range(len(options))),
             categories=categories,
             category_filter_func=lambda option, category: category_of.get(option)
-            == category,
+                                                          == category,
         )
 
     def _select_current(self, channel: int, bank: Bank, program: int) -> None:
         """Open on the preset the program change already selects, if it is one."""
-        wire = (bank.msb, bank.lsb, program)
+        wire = MidiProgramAddress(bank=bank, pc=program)
         for source in PRESET_SOURCES:
             for index, preset in enumerate(load_presets(source)):
                 if preset.address.midi_address == wire:

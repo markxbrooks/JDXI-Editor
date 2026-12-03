@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from typing import Any, Callable, Dict, List, Optional, Union
 
 from jdxi_editor.midi.bank import Bank
+from jdxi_editor.midi.program.address import MidiProgramAddress
 from jdxi_editor.midi.value import MidiValue, midi_value
 from jdxi_editor.ui.preset.source import PresetSource
 
@@ -47,9 +48,9 @@ class PresetAddress:
         return f"{self.bank} - {self.program}"
 
     @property
-    def midi_address(self) -> tuple[int, int, int]:
-        """Return (bank MSB, bank LSB, program) as wire values."""
-        return self.bank.msb, self.bank.lsb, self.program
+    def midi_address(self) -> MidiProgramAddress:
+        """The wire address: bank select (CC#0 / CC#32) plus the Program Change."""
+        return MidiProgramAddress(bank=self.bank, pc=self.program)
 
 
 @dataclass(frozen=True)

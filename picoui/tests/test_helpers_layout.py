@@ -175,6 +175,16 @@ class TestCreateFormLayout(unittest.TestCase):
         left, top, right, bottom = layout.getContentsMargins()
         self.assertEqual((left, top, right, bottom), (0, 0, 0, 0))
 
+    def test_tuple_margins_are_applied(self):
+        layout = create_form_layout(margins=(1, 2, 3, 4))
+        left, top, right, bottom = layout.getContentsMargins()
+        self.assertEqual((left, top, right, bottom), (1, 2, 3, 4))
+
+    def test_qmargins_are_applied(self):
+        layout = create_form_layout(margins=QMargins(5, 6, 7, 8))
+        left, top, right, bottom = layout.getContentsMargins()
+        self.assertEqual((left, top, right, bottom), (5, 6, 7, 8))
+
     def test_with_parent(self):
         parent = QWidget()
         layout = create_form_layout(parent=parent)

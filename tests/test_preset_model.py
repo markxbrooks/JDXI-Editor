@@ -7,6 +7,7 @@ from pathlib import Path
 
 from jdxi_editor.core.jdxi import JDXi
 from jdxi_editor.midi.bank import Bank
+from jdxi_editor.midi.program.address import MidiProgramAddress
 from jdxi_editor.ui.preset.catalogue import catalogue_for, load_preset_catalogue
 from jdxi_editor.ui.preset.model import (
     Preset,
@@ -16,6 +17,10 @@ from jdxi_editor.ui.preset.model import (
     load_presets,
 )
 from jdxi_editor.ui.preset.source import PresetSource
+
+
+def _wire(msb: int, lsb: int, pc: int) -> MidiProgramAddress:
+    return MidiProgramAddress(bank=Bank(msb=msb, lsb=lsb), pc=pc)
 
 
 def _preset(name: str, msb: int, lsb: int, program: int, **kwargs) -> Preset:
@@ -29,7 +34,7 @@ def _preset(name: str, msb: int, lsb: int, program: int, **kwargs) -> Preset:
 class TestPreset(unittest.TestCase):
     def test_midi_address(self) -> None:
         preset = _preset("JP8 Strings1", 95, 64, 0, id="001")
-        self.assertEqual(preset.address.midi_address, (95, 64, 0))
+        self.assertEqual(preset.address.midi_address, _wire(95, 64, 0))
 
     def test_program_out_of_range(self) -> None:
         with self.assertRaises(ValueError):
@@ -59,7 +64,7 @@ class TestLoadPresets(unittest.TestCase):
         first = presets[0]
         self.assertEqual(first.name, "JP8 Strings1")
         self.assertEqual(first.source, PresetSource.DIGITAL)
-        self.assertEqual(first.address.midi_address, (95, 64, 0))
+        self.assertEqual(first.address.midi_address, _wire(95, 64, 0))
 
     def test_digital_preset_131_uses_lsb_65(self) -> None:
         presets = load_presets(PresetSource.DIGITAL)
@@ -74,8 +79,8 @@ class TestLoadPresets(unittest.TestCase):
         drums = load_presets(PresetSource.DRUMS)
         self.assertGreater(len(analog), 0)
         self.assertGreater(len(drums), 0)
-        self.assertEqual(analog[0].address.midi_address, (94, 64, 0))
-        self.assertEqual(drums[0].address.midi_address, (86, 64, 0))
+        self.assertEqual(analog[0].address.midi_address, _wire(94, 64, 0))
+        self.assertEqual(drums[0].address.midi_address, _wire(86, 64, 0))
         self.assertTrue(all(isinstance(p, Preset) for p in analog))
         self.assertTrue(all(p.source == PresetSource.DRUMS for p in drums))
 
@@ -87,7 +92,7 @@ class TestGetPreset(unittest.TestCase):
         assert preset is not None
         self.assertEqual(preset.address.bank, Bank(msb=95, lsb=64))
         self.assertEqual(preset.address.program, 0)
-        self.assertEqual(preset.address.midi_address, (95, 64, 0))
+        self.assertEqual(preset.address.midi_address, _wire(95, 64, 0))
 
     def test_preset_128_is_wire_program_127(self) -> None:
         preset = get_preset("128", JDXi.UI.Preset.Digital.PROGRAM_CHANGE)
@@ -143,9 +148,9 @@ class TestPresetCatalogue(unittest.TestCase):
         assert (
             first is not None and last_of_bank is not None and second_bank is not None
         )
-        self.assertEqual(first.address.midi_address, (95, 64, 0))
-        self.assertEqual(last_of_bank.address.midi_address, (95, 64, 127))
-        self.assertEqual(second_bank.address.midi_address, (95, 65, 2))
+        self.assertEqual(first.address.midi_address, _wire(95, 64, 0))
+        self.assertEqual(last_of_bank.address.midi_address, _wire(95, 64, 127))
+        self.assertEqual(second_bank.address.midi_address, _wire(95, 65, 2))
 
     def test_analog_and_drums_banks(self) -> None:
         analog = catalogue_for(PresetSource.ANALOG).get_by_id("001")
@@ -153,8 +158,8 @@ class TestPresetCatalogue(unittest.TestCase):
         self.assertIsNotNone(analog)
         self.assertIsNotNone(drums)
         assert analog is not None and drums is not None
-        self.assertEqual(analog.address.midi_address, (94, 64, 0))
-        self.assertEqual(drums.address.midi_address, (86, 64, 0))
+        self.assertEqual(analog.address.midi_address, _wire(94, 64, 0))
+        self.assertEqual(drums.address.midi_address, _wire(86, 64, 0))
 
     def _load(self, **changes: object) -> None:
         with tempfile.TemporaryDirectory() as directory:
