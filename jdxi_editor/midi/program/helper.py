@@ -37,15 +37,13 @@ from PySide6.QtCore import QObject, Signal
 
 from jdxi_editor.midi.io.delay import send_with_delay
 from jdxi_editor.midi.io.helper import MidiIOHelper
+from jdxi_editor.midi.program.address import ProgramAddress, ProgramBank
 from jdxi_editor.midi.program.utils import (
     get_next_program_bank_and_number,
     get_previous_program_bank_and_number,
 )
 from jdxi_editor.midi.sysex.request.midi_requests import MidiRequests
-from jdxi_editor.ui.editors.helpers.program import (
-    calculate_midi_values,
-    get_program_by_bank_and_number,
-)
+from jdxi_editor.ui.editors.helpers.program import get_program_by_bank_and_number
 
 
 class JDXiProgramHelper(QObject):
@@ -114,7 +112,11 @@ class JDXiProgramHelper(QObject):
         self.current_bank_letter = bank_letter
         self.current_program_number = program_number
         self.program_changed.emit(bank_letter, program_number)
-        msb, lsb, pc = calculate_midi_values(bank_letter, program_number)
+        wire = ProgramAddress(
+            bank=ProgramBank.from_label(bank_letter),
+            program_number=program_number,
+        ).midi_address
+        msb, lsb, pc = wire.msb, wire.lsb, wire.pc
         log.header_message(f"loading program {bank_letter} {program_number}")
         log.message("calculated msb, lsb, pc :")
         log.parameter("msb", msb)

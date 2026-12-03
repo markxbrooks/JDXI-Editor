@@ -28,6 +28,14 @@ class JDXiSynth(str, Enum):
     DRUM_KIT = "DRUM_KIT"
     VOCAL_FX = "VOCAL_FX"
 
+    @classmethod
+    def from_string(cls, value: str) -> "JDXiSynth | None":
+        """Convert a string into a JDXiSynth enum member."""
+        try:
+            return cls(value)
+        except ValueError:
+            return None
+
     def valid_jdxi_synth_voices(self):
         return [
             JDXiSynth.ANALOG_SYNTH,

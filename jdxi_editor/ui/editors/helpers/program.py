@@ -46,9 +46,9 @@ from typing import Dict, List, Optional
 
 from decologr import Decologr as log
 
+from jdxi_editor.midi.program.address import ProgramAddress, ProgramBank
 from jdxi_editor.midi.program.program import JDXiProgram
 from jdxi_editor.ui.programs.programs import JDXiUIProgramList
-from picomidi.constant import Midi
 
 
 def get_program_index_by_id(program_id: str) -> Optional[int]:
@@ -237,58 +237,17 @@ def get_program_parameter_value(parameter: str, program_id: str) -> Optional[str
 
 def calculate_midi_values(bank: str, program_number: int) -> tuple[int, int, int]:
     """
-    Calculate MSB, LSB, and PC based on bank and program number
+    The wire MSB, LSB, and Program Change for a program bank and slot.
 
-    :param bank: str
-    :param program_number: int (1-based, should be 1-64)
-    :return: tuple[int, int, int] msb lsb pc
+    :param bank: str Bank letter A–H
+    :param program_number: int Catalogue slot, 1–64
+    :return: tuple[int, int, int] msb, lsb, and the 0-based program
     """
-    try:
-        # Validate program_number is in valid range (1-64)
-        # Program numbers are 1-based in the UI, but 0-based for MIDI
-        if program_number is None or program_number < 1 or program_number > 64:
-            raise ValueError(
-                f"Program number must be between 1 and 64, got {program_number}"
-            )
-
-        if bank in ["A", "B"]:
-            msb = 85
-            lsb = 64
-            pc = program_number if bank == "A" else program_number + 64
-        elif bank in ["C", "D"]:
-            msb = 85
-            lsb = 65
-            pc = program_number if bank == "C" else program_number + 64
-        elif bank in ["E", "F"]:
-            msb = 85
-            lsb = 0
-            pc = program_number if bank == "E" else program_number + 64
-        elif bank in ["G", "H"]:
-            msb = 85
-            lsb = 1
-            pc = program_number if bank == "G" else program_number + 64
-        else:
-            log.error(f"Unknown bank: {bank}")
-            return None, None, None
-
-        # Convert to 0-based PC value for MIDI (PC values are 0-127)
-        pc_midi = pc - 1
-
-        # Ensure PC is within range (0-127 for MIDI)
-        if pc_midi is None or not 0 <= pc_midi <= Midi.value.max.SEVEN_BIT:
-            log.message(
-                f"Invalid Program Change value: {pc_midi} (calculated from program_number={program_number}, bank={bank}, pc={pc})"
-            )
-            raise ValueError(
-                f"Program Change value {pc_midi} is out of range (must be 0-127)"
-            )
-        return msb, lsb, pc_midi
-    except ValueError:
-        # Re-raise ValueError so caller can handle it
-        raise
-    except Exception as ex:
-        log.error(f"Error {ex} occurred calculating midi values")
-        raise
+    wire = ProgramAddress(
+        bank=ProgramBank.from_label(bank),
+        program_number=program_number,
+    ).midi_address
+    return wire.msb, wire.lsb, wire.pc
 
 
 def calculate_index(bank: str, program_number: int) -> int:

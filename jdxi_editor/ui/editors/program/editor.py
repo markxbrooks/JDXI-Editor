@@ -41,6 +41,8 @@ from dataclasses import dataclass
 from typing import Any, Dict, Optional
 
 from decologr import Decologr as log
+from picomidi.constant import Midi
+from picomidi.sysex.parameter.address import AddressParameter
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QSlider, QTabWidget
 
@@ -64,27 +66,25 @@ from jdxi_editor.midi.sysex.request.midi_requests import MidiRequests
 from jdxi_editor.midi.sysex.sections import SysExSection
 from jdxi_editor.ui.common import JDXi, QVBoxLayout, QWidget
 from jdxi_editor.ui.editors.digital.utils import filter_sysex_keys, get_partial_number
+from jdxi_editor.ui.editors.helpers.widgets import create_panel
 from jdxi_editor.ui.editors.playlist.editor import PlaylistEditor
-from jdxi_editor.ui.editors.playlist.workspace import PlaylistWorkspace
 from jdxi_editor.ui.editors.playlist.table import PlaylistTable
+from jdxi_editor.ui.editors.playlist.workspace import PlaylistWorkspace
+from jdxi_editor.ui.editors.preset.configuration import configuration_for
 from jdxi_editor.ui.editors.preset.type import PresetTitle
 from jdxi_editor.ui.editors.preset.widget import PresetWidget
 from jdxi_editor.ui.editors.program.group import ProgramGroup
 from jdxi_editor.ui.editors.program.helper import create_placeholder_icon
-from jdxi_editor.ui.editors.helpers.widgets import create_panel
 from jdxi_editor.ui.editors.program.mixer.section import MixerAttrs, ProgramMixer
 from jdxi_editor.ui.editors.program.user_programs_widget import UserProgramsWidget
 from jdxi_editor.ui.editors.synth.simple import BasicEditor
 from jdxi_editor.ui.preset.helper import JDXiPresetHelper
-from jdxi_editor.ui.preset.tone.lists import JDXiUIPreset
 from jdxi_editor.ui.programs.programs import JDXiUIProgramList
 from jdxi_editor.ui.style.dimensions import Dimensions
 from jdxi_editor.ui.widgets.combo_box.searchable_filterable import (
     SearchableFilterableComboBox,
 )
 from jdxi_editor.ui.widgets.editor.base import EditorBaseWidget
-from picomidi.constant import Midi
-from picomidi.sysex.parameter.address import AddressParameter
 
 
 class ProgramEditorDimensions(Dimensions):
@@ -325,7 +325,9 @@ class ProgramEditor(BasicEditor):
             playlist_icon = JDXi.UI.Icon.get_icon(
                 "mdi.playlist-music", color=JDXi.UI.Style.GREY
             )
-            self.main_tab_widget.addTab(self.playlist_workspace, playlist_icon, "Playlist")
+            self.main_tab_widget.addTab(
+                self.playlist_workspace, playlist_icon, "Playlist"
+            )
             log.message(
                 f"✅ Added 'Playlist' tab to main window (total tabs: {self.main_tab_widget.count()})",
                 scope=self.__class__.__name__,
@@ -405,7 +407,7 @@ class ProgramEditor(BasicEditor):
         self.title_hlayout.addStretch()
         self.title_vlayout.addStretch()
         preset_type = PresetTitle.DIGITAL_SYNTH1
-        self.set_channel_and_preset_lists(preset_type)
+        self.apply_preset_configuration(preset_type)
         self._populate_presets()
         self.midi_helper.update_tone_name.connect(
             lambda tone_name, synth_type: self.update_tone_name_for_synth(
@@ -431,38 +433,17 @@ class ProgramEditor(BasicEditor):
             self.program_group_widget.preset.digital_preset_type_combo.currentText()
         )
         log.message(f"preset_type: {preset_type}")
-        # Update ProgramEditor's channel and preset lists
-        self.set_channel_and_preset_lists(preset_type)
+        self.apply_preset_configuration(preset_type)
         # PresetWidget handles its own combo box update via its on_preset_type_changed
         # But we also need to update ProgramEditor's combo box if it exists
         if hasattr(self, "_update_preset_combo_box"):
             self._update_preset_combo_box()
 
-    def set_channel_and_preset_lists(self, preset_type: str) -> None:
-        """
-        set_channel_and_preset_lists
-
-        :param preset_type:
-        :return: None
-        """
-        if preset_type in [PresetTitle.DIGITAL_SYNTH1, PresetTitle.DIGITAL_SYNTH2]:
-            self.program_group_widget.preset.preset_list = (
-                JDXiUIPreset.Digital.PROGRAM_CHANGE
-            )
-            if preset_type == PresetTitle.DIGITAL_SYNTH1:
-                self.midi_channel = MidiChannel.DIGITAL_SYNTH_1
-            elif preset_type == PresetTitle.DIGITAL_SYNTH2:
-                self.midi_channel = MidiChannel.DIGITAL_SYNTH_2
-        elif preset_type == PresetTitle.DRUMS:
-            self.midi_channel = MidiChannel.DRUM_KIT
-            self.program_group_widget.preset.preset_list = (
-                JDXiUIPreset.Drum.PROGRAM_CHANGE
-            )
-        elif preset_type == PresetTitle.ANALOG_SYNTH:
-            self.midi_channel = MidiChannel.ANALOG_SYNTH
-            self.program_group_widget.preset.preset_list = (
-                JDXiUIPreset.Analog.PROGRAM_CHANGE
-            )
+    def apply_preset_configuration(self, preset_type: PresetTitle) -> None:
+        """Apply the MIDI channel and the widget's factory catalogue."""
+        config = configuration_for(preset_type)
+        self.midi_channel = config.midi_channel
+        self.program_group_widget.preset.apply_preset_configuration(preset_type)
 
     def _update_preset_combo_box(self) -> None:
         """

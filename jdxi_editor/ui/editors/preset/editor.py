@@ -37,7 +37,6 @@ Dependencies:
 
 """
 
-from dataclasses import dataclass
 from typing import Any, Optional
 
 from decologr import Decologr as log
@@ -64,12 +63,16 @@ from jdxi_editor.ui.editors.helpers.program import (
     get_program_by_id,
 )
 from jdxi_editor.ui.editors.helpers.widgets import create_jdxi_button, create_jdxi_row
+from jdxi_editor.ui.editors.preset.configuration import (
+    PresetConfiguration,
+    configuration_for,
+)
 from jdxi_editor.ui.editors.preset.type import PresetTitle
 from jdxi_editor.ui.editors.synth.simple import BasicEditor
 from jdxi_editor.ui.midi.selection_info import send_tone_with_expectation
 from jdxi_editor.ui.preset.helper import JDXiPresetHelper
 from jdxi_editor.ui.preset.model import get_preset
-from jdxi_editor.ui.preset.tone.lists import JDXiUIPreset
+from jdxi_editor.ui.preset.utils import convert_preset_dict_to_list
 from jdxi_editor.ui.style import JDXiUIDimensions, JDXiUIStyle
 from jdxi_editor.ui.widgets.editor.helper import (
     create_group_with_layout,
@@ -97,42 +100,6 @@ def label_analog(text: str) -> QLabel:
     label = QLabel(text)
     label.setStyleSheet(JDXiUIStyle.LABEL_ANALOG_SYNTH_PART_BIG)
     return label
-
-
-@dataclass(frozen=True)
-class PresetConfiguration:
-    midi_channel: MidiChannel
-    preset_list: list
-    instrument_icon_folder: str
-    instrument_default_image: str
-
-
-PRESET_CONFIGURATIONS = {
-    PresetTitle.DIGITAL_SYNTH1: PresetConfiguration(
-        midi_channel=MidiChannel.DIGITAL_SYNTH_1,
-        preset_list=JDXiUIPreset.Digital.PROGRAM_CHANGE,
-        instrument_icon_folder="digital_synths",
-        instrument_default_image="jdxi_vector.png",
-    ),
-    PresetTitle.DIGITAL_SYNTH2: PresetConfiguration(
-        midi_channel=MidiChannel.DIGITAL_SYNTH_2,
-        preset_list=JDXiUIPreset.Digital.PROGRAM_CHANGE,
-        instrument_icon_folder="digital_synths",
-        instrument_default_image="jdxi_vector.png",
-    ),
-    PresetTitle.DRUMS: PresetConfiguration(
-        midi_channel=MidiChannel.DRUM_KIT,
-        preset_list=JDXiUIPreset.Drum.PROGRAM_CHANGE,
-        instrument_icon_folder="drum_kits",
-        instrument_default_image="drums.png",
-    ),
-    PresetTitle.ANALOG_SYNTH: PresetConfiguration(
-        midi_channel=MidiChannel.ANALOG_SYNTH,
-        preset_list=JDXiUIPreset.Analog.PROGRAM_CHANGE,
-        instrument_icon_folder="analog_synths",
-        instrument_default_image="analog.png",
-    ),
-}
 
 
 def create_digital_preset_combo(slot: Callable) -> QComboBox:
@@ -306,6 +273,9 @@ class PresetEditor(BasicEditor):
 
         self.setLayout(main_vlayout)
 
+        self._apply_preset_configuration(
+            configuration_for(self.digital_preset_type_combo.currentText())
+        )
         self._populate_presets()
         self.midi_helper.update_tone_name.connect(
             lambda tone_name, synth_type: self.update_tone_name_for_synth(
@@ -421,21 +391,13 @@ class PresetEditor(BasicEditor):
         self.instrument_icon_folder = config.instrument_icon_folder
         self.instrument_default_image = config.instrument_default_image
 
-    def on_preset_type_changed(self, index: int) -> None:
+    def on_preset_type_changed(self, preset_type: str) -> None:
         """Handle preset type selection change."""
-        preset_type = self.digital_preset_type_combo.itemData(index)
-
-        config = PRESET_CONFIGURATIONS.get(
-            preset_type,
-            PRESET_CONFIGURATIONS[PresetTitle.DIGITAL_SYNTH1],
-        )
-
         log.message(
             f"preset_type: {preset_type}",
             scope=self.__class__.__name__,
         )
-
-        self._apply_preset_configuration(config)
+        self._apply_preset_configuration(configuration_for(preset_type))
 
         self._populate_presets()
         self.update_category_combo_box_categories()
@@ -538,19 +500,6 @@ class PresetEditor(BasicEditor):
         if not self.preset_helper:
             return
 
-        preset_type = self.digital_preset_type_combo.currentText()
-        if preset_type in [PresetTitle.DIGITAL_SYNTH1, PresetTitle.DIGITAL_SYNTH2]:
-            self.preset_list = JDXi.UI.Preset.Digital.PROGRAM_CHANGE
-        elif preset_type == PresetTitle.DRUMS:
-            self.preset_list = JDXi.UI.Preset.Drum.PROGRAM_CHANGE
-        elif preset_type == PresetTitle.ANALOG_SYNTH:
-            self.preset_list = JDXi.UI.Preset.Analog.PROGRAM_CHANGE
-        else:
-            self.preset_list = (
-                JDXi.UI.Preset.Digital.PROGRAM_CHANGE
-            )  # Default to digital synth 1
-        # self.update_category_combo_box_categories()
-
         selected_category = self.category_combo_box.currentText()
         log.message(
             f"Selected Category: {selected_category}", scope=self.__class__.__name__
@@ -559,9 +508,10 @@ class PresetEditor(BasicEditor):
         self.preset_combo_box.clear()
         self.presets.clear()
 
+        rows = convert_preset_dict_to_list(self.preset_list)
         filtered_list = [  # Filter programs based on bank and genre
             preset
-            for preset in self.preset_list
+            for preset in rows
             if (selected_category in ["No Category Selected", preset["category"]])
         ]
         filtered_presets = []
@@ -587,7 +537,8 @@ class PresetEditor(BasicEditor):
         Update the category combo box.
         """
         # Update the category combo box
-        categories = set(preset["category"] for preset in self.preset_list)
+        rows = convert_preset_dict_to_list(self.preset_list)
+        categories = set(preset["category"] for preset in rows)
         with blocked_signals(self.category_combo_box):
             # Clear and update items
             self.category_combo_box.clear()

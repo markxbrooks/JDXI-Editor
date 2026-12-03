@@ -38,6 +38,14 @@ class PresetAddress:
     def __post_init__(self) -> None:
         object.__setattr__(self, "program", midi_value(int(self.program)))
 
+    def __repr__(self):
+        """return a developer friendly form"""
+        return f"{self.bank} - {self.program}"
+
+    def __str__(self) -> str:
+        """Return a human-readable preset description."""
+        return f"{self.bank} - {self.program}"
+
     @property
     def midi_address(self) -> tuple[int, int, int]:
         """Return (bank MSB, bank LSB, program) as wire values."""
@@ -54,6 +62,16 @@ class Preset:
     source: Optional[PresetSource] = None
     id: str = ""  # catalog display id ("001", "131")
     preset_number: Optional[int] = None  # 1-based catalogue slot
+
+    def __repr__(self):
+        """return a developer friendly form"""
+        return f"{self.name} - {self.address} {self.category} - {self.source} - {self.preset_number}"
+
+    def __str__(self) -> str:
+        """Return a human-readable preset description."""
+        if self.id:
+            return f"{self.id} - {self.name}"
+        return self.name
 
 
 @dataclass(frozen=True)

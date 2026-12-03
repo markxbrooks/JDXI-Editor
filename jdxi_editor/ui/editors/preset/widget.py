@@ -9,16 +9,14 @@ from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import QLabel, QPushButton
 from shiboken6 import isValid
 
-from jdxi_editor.core.synth.type import JDXiSynth
 from jdxi_editor.midi.channel.channel import MidiChannel
 from jdxi_editor.ui.common import JDXi, QWidget
 from jdxi_editor.ui.editors.helpers.widgets import create_jdxi_button, create_jdxi_row
+from jdxi_editor.ui.editors.preset.configuration import configuration_for
 from jdxi_editor.ui.editors.preset.editor import create_digital_preset_combo
 from jdxi_editor.ui.editors.preset.type import PresetTitle
 from jdxi_editor.ui.midi.selection_info import send_tone_with_expectation
 from jdxi_editor.ui.preset.model import get_preset
-from jdxi_editor.ui.preset.tone.digital.list import JDXiPresetToneListDigital
-from jdxi_editor.ui.preset.tone.lists import JDXiUIPreset
 from jdxi_editor.ui.preset.utils import convert_preset_dict_to_list
 from jdxi_editor.ui.widgets.combo_box.searchable_filterable import (
     SearchableFilterableComboBox,
@@ -30,6 +28,12 @@ from jdxi_editor.ui.widgets.midi.selection_info_bar import (
 )
 from picoui.helpers.layout import create_layout_with_items
 
+CHANNEL_LABELS = {
+    PresetTitle.DIGITAL_SYNTH1: "Digital 1",
+    PresetTitle.DIGITAL_SYNTH2: "Digital 2",
+    PresetTitle.DRUMS: "Drums",
+    PresetTitle.ANALOG_SYNTH: "Analog",
+}
 
 class PresetWidget(QWidget):
     """Preset Widget"""
@@ -163,20 +167,11 @@ class PresetWidget(QWidget):
         log.parameter("[PresetWidget] preset_id", preset_id)
         log.parameter("[PresetWidget] program_number", program_number)
 
-        # Use _actual_preset_list (list of dicts) instead of preset_list (enum)
         preset_list_to_use = getattr(self, "_actual_preset_list", None)
         if preset_list_to_use is None:
-            # Fallback: determine preset list from preset type
-            preset_type: JDXiSynth = self.digital_preset_type_combo.currentText()
-            preset_map: dict[JDXiSynth, JDXiPresetToneListDigital] = {
-                JDXi.Synth.DIGITAL_SYNTH_1: JDXi.UI.Preset.Digital.PROGRAM_CHANGE,
-                JDXi.Synth.DIGITAL_SYNTH_2: JDXi.UI.Preset.Digital.PROGRAM_CHANGE,
-                JDXi.Synth.ANALOG_SYNTH: JDXi.UI.Preset.Analog.PROGRAM_CHANGE,
-                JDXi.Synth.DRUM_KIT: JDXi.UI.Preset.Drum.PROGRAM_CHANGE,
-            }
-            preset_list_to_use = preset_map.get(
-                preset_type, JDXi.UI.Preset.Digital.PROGRAM_CHANGE
-            )
+            preset_list_to_use = configuration_for(
+                self.digital_preset_type_combo.currentText()
+            ).preset_list
 
         preset = get_preset(program_number, preset_list_to_use)
         if preset is None:
@@ -202,12 +197,6 @@ class PresetWidget(QWidget):
             if self.midi_channel is not None
             else getattr(self.parent, "midi_channel", None)
         )
-        channel_labels = {
-            PresetTitle.DIGITAL_SYNTH1: "Digital 1",
-            PresetTitle.DIGITAL_SYNTH2: "Digital 2",
-            PresetTitle.DRUMS: "Drums",
-            PresetTitle.ANALOG_SYNTH: "Analog",
-        }
         preset_type = self.digital_preset_type_combo.currentText()
         send_tone_with_expectation(
             program_editor.midi_helper,
@@ -215,7 +204,7 @@ class PresetWidget(QWidget):
             preset_list_to_use,
             midi_channel,
             source="preset_widget",
-            channel_label=channel_labels.get(preset_type),
+            channel_label=CHANNEL_LABELS.get(preset_type),
         )
         if hasattr(program_editor, "data_request"):
             program_editor.data_request()
@@ -229,33 +218,18 @@ class PresetWidget(QWidget):
         """
         preset_type = self.digital_preset_type_combo.currentText()
         log.message(f"preset_type: {preset_type}")
-        # Update PresetWidget's own state
-        self.set_channel_and_preset_lists(preset_type)
+        self.apply_preset_configuration(preset_type)
         self._update_preset_combo_box()
         # Also notify ProgramEditor to keep it in sync (access through ProgramGroupWidget.parent)
         program_editor = getattr(self.parent, "parent", None) if self.parent else None
-        if program_editor and hasattr(program_editor, "set_channel_and_preset_lists"):
-            program_editor.set_channel_and_preset_lists(preset_type)
+        if program_editor and hasattr(program_editor, "apply_preset_configuration"):
+            program_editor.apply_preset_configuration(preset_type)
 
-    def set_channel_and_preset_lists(self, preset_type: str) -> None:
-        """
-        set_channel_and_preset_lists
-
-        :param preset_type:
-        :return: None
-        """
-        if preset_type == PresetTitle.DIGITAL_SYNTH1:
-            self.midi_channel = MidiChannel.DIGITAL_SYNTH_1
-            self.preset_list = JDXiUIPreset.Digital.PROGRAM_CHANGE
-        elif preset_type == PresetTitle.DIGITAL_SYNTH2:
-            self.midi_channel = MidiChannel.DIGITAL_SYNTH_2
-            self.preset_list = JDXiUIPreset.Digital.PROGRAM_CHANGE
-        elif preset_type == PresetTitle.DRUMS:
-            self.midi_channel = MidiChannel.DRUM_KIT
-            self.preset_list = JDXiUIPreset.Drum.PROGRAM_CHANGE
-        elif preset_type == PresetTitle.ANALOG_SYNTH:
-            self.midi_channel = MidiChannel.ANALOG_SYNTH
-            self.preset_list = JDXiUIPreset.Analog.PROGRAM_CHANGE
+    def apply_preset_configuration(self, preset_type: PresetTitle) -> None:
+        """Apply the MIDI channel and factory catalogue for this preset type."""
+        config = configuration_for(preset_type)
+        self.midi_channel = config.midi_channel
+        self.preset_list = config.preset_list
 
     def _update_preset_combo_box(self) -> None:
         """
@@ -266,23 +240,9 @@ class PresetWidget(QWidget):
         # after the widget has been deleted
         if not isValid(self) or not isValid(self.digital_preset_type_combo):
             return
-        preset_type = self.digital_preset_type_combo.currentText()
-        if preset_type in [PresetTitle.DIGITAL_SYNTH1, PresetTitle.DIGITAL_SYNTH2]:
-            preset_list = JDXi.UI.Preset.Digital.PROGRAM_CHANGE
-        elif preset_type == PresetTitle.DRUMS:
-            preset_list = JDXi.UI.Preset.Drum.PROGRAM_CHANGE
-        elif preset_type == PresetTitle.ANALOG_SYNTH:
-            preset_list = JDXi.UI.Preset.Analog.PROGRAM_CHANGE
-        else:
-            preset_list = (
-                JDXi.UI.Preset.Digital.PROGRAM_CHANGE
-            )  # Default to digital synth 1
-
-        # Store the actual preset list for use in load_preset_by_program_change
-        # Note: self.preset_list is still set to JDXiPresetToneList enum in set_channel_and_preset_lists
-        # for use with get_preset_parameter_value, but we also need the actual list for the combo box
-
-        # Convert dictionary format (Digital/Analog) to list format if needed
+        preset_list = configuration_for(
+            self.digital_preset_type_combo.currentText()
+        ).preset_list
         self._actual_preset_list = convert_preset_dict_to_list(preset_list)
 
         # Build options, values, and categories
@@ -348,12 +308,6 @@ class PresetWidget(QWidget):
             if self.midi_channel is not None
             else MidiChannel.DIGITAL_SYNTH_1
         )
-        channel_labels = {
-            PresetTitle.DIGITAL_SYNTH1: "Digital 1",
-            PresetTitle.DIGITAL_SYNTH2: "Digital 2",
-            PresetTitle.DRUMS: "Drums",
-            PresetTitle.ANALOG_SYNTH: "Analog",
-        }
         preset_type = self.digital_preset_type_combo.currentText()
         program_editor = getattr(self.parent, "parent", None) if self.parent else None
         bind_tone_midi_info(
@@ -361,7 +315,7 @@ class PresetWidget(QWidget):
             self.preset_midi_info_bar,
             self._actual_preset_list,
             channel=channel,
-            channel_label=channel_labels.get(preset_type),
+            channel_label=CHANNEL_LABELS.get(preset_type),
             parent=self,
             midi_helper=getattr(program_editor, "midi_helper", None),
         )
