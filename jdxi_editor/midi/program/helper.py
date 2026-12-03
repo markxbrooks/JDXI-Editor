@@ -116,15 +116,14 @@ class JDXiProgramHelper(QObject):
             bank=ProgramBank.from_label(bank_letter),
             program_number=program_number,
         ).midi_address
-        msb, lsb, pc = wire.msb, wire.lsb, wire.pc
         log.header_message(f"loading program {bank_letter} {program_number}")
         log.message("calculated msb, lsb, pc :")
-        log.parameter("msb", msb)
-        log.parameter("lsb", lsb)
-        log.parameter("pc", pc)
-        self.midi_helper.send_bank_select_and_program_change(self.channel, msb, lsb, pc)
+        log.parameter("msb", wire.msb)
+        log.parameter("lsb", wire.lsb)
+        log.parameter("pc", wire.pc)
+        self.midi_helper.send_bank_select_and_program_change(self.channel, wire.msb, wire.lsb, wire.pc)
         program_details = get_program_by_bank_and_number(bank_letter, program_number)
-        log.message(program_details)
+        log.message(str(program_details))
         self.data_request()
 
     def data_request(self) -> None:
