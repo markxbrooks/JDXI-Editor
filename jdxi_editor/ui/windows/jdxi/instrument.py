@@ -678,7 +678,7 @@ class JDXiInstrument(JDXiWindow):
         self.data_request()
         self._update_display()
 
-    def _select_synth(self, synth_type: JDXiSynth) -> None:
+    def select_synth(self, synth_type: JDXiSynth) -> None:
         """
         Select address synth and update button styles
 
@@ -810,7 +810,7 @@ class JDXiInstrument(JDXiWindow):
             self.current_synth_type,
         )
 
-    def _preset_previous(self) -> None:
+    def preset_previous(self) -> None:
         """
         Decrement the tone index and update the digital
 
@@ -818,7 +818,7 @@ class JDXiInstrument(JDXiWindow):
         """
         self._preset_update(-1)
 
-    def _preset_next(self) -> None:
+    def preset_next(self) -> None:
         """Increment the tone index and update the digital."""
         self._preset_update(1)
 
@@ -2688,7 +2688,7 @@ class JDXiInstrument(JDXiWindow):
                 scope="JDXiInstrument", message="Error saving last preset", exception=ex
             )
 
-    def _show_favorite_context_menu(
+    def show_favorite_context_menu(
         self, pos, button: Union[FavoriteButton, SequencerSquare]
     ):
         """Show context menu for favorite button"""
@@ -2774,7 +2774,7 @@ class JDXiInstrument(JDXiWindow):
                     synth_type, preset_num, preset_name, channel
                 )
 
-    def _save_favorite(
+    def save_favorite(
         self, button: Union[FavoriteButton, SequencerSquare], index: int
     ) -> None:
         """

@@ -1,5 +1,5 @@
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QLabel, QPushButton, QWidget
 
 from jdxi_editor.core.jdxi import JDXi
 from jdxi_editor.ui.widgets.editor.helper import create_layout_with_items
@@ -7,25 +7,32 @@ from jdxi_editor.ui.style.editor_style import panel_rules
 
 
 def add_tone_container(
-    tone_container: QWidget, create_tone_buttons_horizontal_layout, previous_tone, next_tone
+        tone_container: QWidget, create_tone_buttons_horizontal_layout, previous_tone, next_tone
 ):
     """For tone buttons, in ``tone_container``"""
     tone_container.setStyleSheet(panel_rules())
-    tone_container_layout = QVBoxLayout(tone_container)
-    tone_container_layout.setSpacing(3)
-    tone_label_layout = QHBoxLayout()
-    tone_label = QLabel("Tone")
-    tone_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-    tone_label.setStyleSheet(panel_rules())
-    tone_label_layout.addWidget(tone_label)
-    tone_container_layout.addLayout(tone_label_layout)
-    tone_layout = QHBoxLayout()
+
+    tone_label = create_tone_program_label(label_text="Tone")
+
+    tone_label_layout = create_layout_with_items(vertical=False, items=[tone_label])
+
     tone_row, tone_down_button, tone_up_button = create_tone_buttons_horizontal_layout(
         previous_tone, next_tone
     )
-    tone_layout.addLayout(tone_row)
-    tone_container_layout.addLayout(tone_layout)
+    tone_layout = create_layout_with_items(vertical=False, items=[tone_row])
+
+    _tone_container_layout = create_layout_with_items(parent=tone_container,
+                                                      vertical=True,
+                                                      spacing=3,
+                                                      items=[tone_label_layout, tone_layout])
     return tone_down_button, tone_up_button
+
+
+def create_tone_program_label(label_text: str) -> QLabel:
+    tone_label = QLabel(label_text)
+    tone_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+    tone_label.setStyleSheet(panel_rules())
+    return tone_label
 
 
 def create_tone_buttons_row(previous_tone, next_tone):

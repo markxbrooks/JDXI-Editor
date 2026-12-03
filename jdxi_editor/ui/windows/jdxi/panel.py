@@ -32,6 +32,7 @@ from jdxi_editor.ui.windows.jdxi.containers import (
     create_tone_buttons_row,
 )
 from jdxi_editor.ui.windows.jdxi.containers.sequencer import STEP_PITCH, STEPS_INSET
+from jdxi_editor.ui.windows.jdxi.instrument import EditorType
 
 _UI = Path(__file__).with_name("instrument_panel.ui")
 
@@ -209,20 +210,20 @@ def build_faceplate(window) -> InstrumentFaceplate:
     add_title_container(_host(form, "title_host"))
     window.parts_container, window.part_buttons = create_parts_container(
         _host(form, "parts_host"),
-        on_open_d1=lambda: window.show_editor("digital1"),
-        on_open_d2=lambda: window.show_editor("digital2"),
-        on_open_drums=lambda: window.show_editor("drums"),
-        on_open_analog=lambda: window.show_editor("analog"),
-        on_open_arp=lambda: window.show_editor("arpeggio"),
-        on_select_synth=window._select_synth,
+        on_open_d1=lambda: window.show_editor(EditorType.DIGITAL_SYNTH_1),
+        on_open_d2=lambda: window.show_editor(EditorType.DIGITAL_SYNTH_2),
+        on_open_drums=lambda: window.show_editor(EditorType.DRUM_KIT),
+        on_open_analog=lambda: window.show_editor(EditorType.ANALOG_SYNTH),
+        on_open_arp=lambda: window.show_editor(EditorType.ARPEGGIATOR),
+        on_select_synth=window.select_synth,
     )
     window.synth_buttons = {
-        JDXiSynth.DIGITAL_SYNTH_1: window.part_buttons["digital1"],
-        JDXiSynth.DIGITAL_SYNTH_2: window.part_buttons["digital2"],
-        JDXiSynth.ANALOG_SYNTH: window.part_buttons["analog"],
-        JDXiSynth.DRUM_KIT: window.part_buttons["drums"],
+        JDXiSynth.DIGITAL_SYNTH_1: window.part_buttons[EditorType.DIGITAL_SYNTH_1],
+        JDXiSynth.DIGITAL_SYNTH_2: window.part_buttons[EditorType.DIGITAL_SYNTH_2],
+        JDXiSynth.ANALOG_SYNTH: window.part_buttons[EditorType.ANALOG_SYNTH],
+        JDXiSynth.DRUM_KIT: window.part_buttons[EditorType.DRUM_KIT],
     }
-    window.arp_button = window.part_buttons["arp"]
+    window.arp_button = window.part_buttons[EditorType.ARPEGGIATOR]
 
     (
         window.octave_down,
@@ -233,8 +234,8 @@ def build_faceplate(window) -> InstrumentFaceplate:
 
     window.vocal_effects_button, window.effects_button = add_effects_container(
         _host(form, "effects_host"),
-        lambda: window.show_editor("vocal_fx"),
-        lambda: window.show_editor("effects"),
+        lambda: window.show_editor(EditorType.VOCAL_FX),
+        lambda: window.show_editor(EditorType.EFFECTS),
     )
 
     window.program_down_button, window.program_up_button = add_program_container(
@@ -243,14 +244,14 @@ def build_faceplate(window) -> InstrumentFaceplate:
     window.tone_down_button, window.tone_up_button = add_tone_container(
         _host(form, "tone_host"),
         create_tone_buttons_row,
-        window._preset_previous,
-        window._preset_next,
+        window.preset_previous,
+        window.preset_next,
     )
     window.sequencer_buttons = add_sequencer_container(
         _host(form, "sequencer_host"),
         midi_helper=helper,
-        on_context_menu=window._show_favorite_context_menu,
-        on_save_favorite=window._save_favorite,
+        on_context_menu=window.show_favorite_context_menu,
+        on_save_favorite=window.save_favorite,
     )
     window.favorite_button = add_favorite_button_container(_host(form, "favorite_host"))
     window.panel_sliders = add_slider_container(_host(form, "sliders_host"), helper)

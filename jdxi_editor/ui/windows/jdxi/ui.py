@@ -876,24 +876,24 @@ class JDXiWindow(QMainWindow):
     def _midi_send_octave(self, _):
         raise NotImplementedError("Should be implemented in subclass")
 
-    def _preset_previous(self):
+    def preset_previous(self):
         raise NotImplementedError("Should be implemented in subclass")
 
-    def _preset_next(self):
+    def preset_next(self):
         raise NotImplementedError("Should be implemented in subclass")
 
     def _load_saved_favorites(self):
         raise NotImplementedError("Should be implemented in subclass")
 
-    def _select_synth(self, synth_type):
+    def select_synth(self, synth_type):
         raise NotImplementedError("Should be implemented in subclass")
 
-    def _show_favorite_context_menu(
+    def show_favorite_context_menu(
         self, pos, button: Union[FavoriteButton, SequencerSquare]
     ):
         raise NotImplementedError("Should be implemented in subclass")
 
-    def _save_favorite(self, button, idx):
+    def save_favorite(self, button, idx):
         raise NotImplementedError("to be implemented in subclass")
 
     def _midi_file_load(self):

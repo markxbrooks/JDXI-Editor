@@ -76,14 +76,14 @@ def test_parse_dt1():
 
 
 def test_tone_chosen_on_the_jdxi_shows_on_the_display(window):
-    window._select_synth(JDXiSynth.ANALOG_SYNTH)
+    window.select_synth(JDXiSynth.ANALOG_SYNTH)
     receive(window, dt1([0x19, 0x42, 0x00, 0x00], analog_tone(b"Toxic Bass 3")))
     assert window.preset_manager.current_preset_names[JDXiSynth.ANALOG_SYNTH] == "Toxic Bass 3"
     assert window.preset_manager.current_preset_name == "Toxic Bass 3"
 
 
 def test_octave_and_sliders_follow_the_part_shown(window):
-    window._select_synth(JDXiSynth.ANALOG_SYNTH)
+    window.select_synth(JDXiSynth.ANALOG_SYNTH)
     receive(window, dt1([0x19, 0x42, 0x00, 0x00], analog_tone(octave=66, cutoff=100, resonance=30)))
     assert window.current_octave == 2
     assert window.octave_up.isChecked() and not window.octave_down.isChecked()
@@ -99,13 +99,13 @@ def test_octave_and_sliders_follow_the_part_shown(window):
 
 
 def test_another_parts_values_leave_the_sliders(window):
-    window._select_synth(JDXiSynth.ANALOG_SYNTH)
+    window.select_synth(JDXiSynth.ANALOG_SYNTH)
     receive(window, dt1([0x19, 0x42, 0x00, 0x00], analog_tone(cutoff=90)))
     partial = [0] * 0x40
     partial[0x0C] = 10
     receive(window, dt1([0x19, 0x01, 0x20, 0x00], partial))  # Digital 1, not shown
     assert window.panel_sliders["cutoff"].value() == 90
-    window._select_synth(JDXiSynth.DIGITAL_SYNTH_1)
+    window.select_synth(JDXiSynth.DIGITAL_SYNTH_1)
     receive(window, dt1([0x19, 0x01, 0x20, 0x00], partial))
     assert window.panel_sliders["cutoff"].value() == 10
 
@@ -113,14 +113,14 @@ def test_another_parts_values_leave_the_sliders(window):
 def test_slider_values_from_the_jdxi_are_not_sent_back(window, monkeypatch):
     calls = Mock()
     monkeypatch.setattr(window.midi_helper, "send_control_change", calls)
-    window._select_synth(JDXiSynth.ANALOG_SYNTH)
+    window.select_synth(JDXiSynth.ANALOG_SYNTH)
     receive(window, dt1([0x19, 0x42, 0x00, 0x00], analog_tone(cutoff=77)))
     assert window.panel_sliders["cutoff"].value() == 77
     calls.assert_not_called()
 
 
 def test_notes_played_on_the_jdxi_light_the_keys(window):
-    window._select_synth(JDXiSynth.ANALOG_SYNTH)
+    window.select_synth(JDXiSynth.ANALOG_SYNTH)
     no_octave_shift(window)
     key = window.piano_keyboard._keys_by_note[60]
     receive(window, mido.Message("note_on", note=60, velocity=90, channel=2))
@@ -134,7 +134,7 @@ def test_notes_played_on_the_jdxi_light_the_keys(window):
 
 def test_with_an_octave_shift_the_key_pressed_lights(window):
     """The JD-Xi at Octave +1 sends its top C as 84: the window's top C lights."""
-    window._select_synth(JDXiSynth.ANALOG_SYNTH)
+    window.select_synth(JDXiSynth.ANALOG_SYNTH)
     no_octave_shift(window)
     receive(window, dt1([0x19, 0x42, 0x00, 0x00], analog_tone(octave=65)))
     assert window.current_octave == 1
@@ -157,7 +157,7 @@ def test_with_an_octave_shift_the_key_pressed_lights(window):
 
 
 def test_poll_reads_the_part_shown(window, sent):
-    window._select_synth(JDXiSynth.ANALOG_SYNTH)
+    window.select_synth(JDXiSynth.ANALOG_SYNTH)
     sent.clear()
     window.follower._last_input = 0.0
     window.follower.poll()
@@ -165,7 +165,7 @@ def test_poll_reads_the_part_shown(window, sent):
 
 
 def test_no_poll_just_after_input_or_while_playing(window, sent, monkeypatch):
-    window._select_synth(JDXiSynth.DIGITAL_SYNTH_1)
+    window.select_synth(JDXiSynth.DIGITAL_SYNTH_1)
     sent.clear()
     window.follower.on_outgoing([0xB0, 74, 10])  # a value sent from the app
     window.follower.poll()
@@ -210,7 +210,7 @@ def test_program_change_on_the_program_channel(window, sent, monkeypatch):
 def test_octave_buttons_write_the_part_shown(window, monkeypatch):
     messages = []
     monkeypatch.setattr(window.midi_helper, "send_midi_message", lambda m: messages.append(m) or True)
-    window._select_synth(JDXiSynth.ANALOG_SYNTH)
+    window.select_synth(JDXiSynth.ANALOG_SYNTH)
     window.current_octave = 0
     window._midi_send_octave(+1)
     raw = [int(b) for b in messages[-1].to_message_list()]
@@ -255,9 +255,9 @@ def test_program_changes_off_on_the_jdxi_are_reported(window, program_channel_re
 def test_tone_arrows_of_the_window_load_the_tone_shown(window, monkeypatch):
     raw = []
     monkeypatch.setattr(window.midi_helper, "send_raw_message", lambda m: raw.append(list(m)) or True)
-    window._select_synth(JDXiSynth.DIGITAL_SYNTH_1)
+    window.select_synth(JDXiSynth.DIGITAL_SYNTH_1)
     window.current_preset_index = 0
-    window._preset_next()  # 002
+    window.preset_next()  # 002
     assert [m for m in raw if m[0] != 0xF0][-1] == [0xC0, 1]
 
 
@@ -288,7 +288,7 @@ def test_messages_sent_are_heard():
 def test_the_window_selects_the_part_played_on_the_jdxi(window, monkeypatch):
     """Notes in a row on a part's channel: that part is selected in the window too."""
     monkeypatch.setattr(follow, "FOLLOW_PAUSE_S", 0.0)
-    window._select_synth(JDXiSynth.DIGITAL_SYNTH_1)
+    window.select_synth(JDXiSynth.DIGITAL_SYNTH_1)
     window.follower._recent_channels.clear()
     for note in (60, 62):
         receive(window, mido.Message("note_on", note=note, velocity=80, channel=2))
@@ -388,7 +388,7 @@ def _cc(window, channel, control, value):
 def test_the_jdxis_knobs_move_the_panel_sliders(window, monkeypatch):
     out = _wheel_output(window, monkeypatch)
     sliders = window.panel_sliders
-    window._select_synth(JDXiSynth.DIGITAL_SYNTH_1)
+    window.select_synth(JDXiSynth.DIGITAL_SYNTH_1)
     settle()
     _cc(window, 0, 102, 90)  # Cutoff, partial 1
     _cc(window, 0, 103, 10)  # partial 2: the sliders show partial 1
@@ -405,7 +405,7 @@ def test_the_jdxis_knobs_move_the_panel_sliders(window, monkeypatch):
     _cc(window, 15, 12, 64)  # Reverb (effects: any channel)
     _cc(window, 15, 13, 20)  # Delay
     assert (sliders["reverb"].value(), sliders["delay"].value()) == (64, 20)
-    window._select_synth(JDXiSynth.ANALOG_SYNTH)
+    window.select_synth(JDXiSynth.ANALOG_SYNTH)
     settle()
     _cc(window, 2, 102, 5)
     assert sliders["cutoff"].value() == 5
