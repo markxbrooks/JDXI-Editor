@@ -10,7 +10,7 @@ from typing import List, Optional, Union
 
 from PySide6.QtCore import QMargins, Qt
 from PySide6.QtWidgets import (QFormLayout, QGroupBox, QHBoxLayout, QLabel,
-                               QLayout, QVBoxLayout, QWidget, QProgressBar, QSplitter)
+                               QLayout, QVBoxLayout, QWidget, QProgressBar, QSplitter, QGridLayout)
 
 from picoui.specs.widgets import ProgressBarSpec
 
@@ -92,8 +92,53 @@ def create_progress_bar(range_min: int = 0,
     return progress_bar
 
 
+def create_grid_layout(
+    items: Optional[List[LayoutItem | None]] = None,
+    parent: Optional[QWidget] = None,
+    margins: Optional[Union[QMargins, tuple[int, int, int, int]]] = (0, 0, 0, 0),
+    spacing: Optional[int] = None,
+    column_span: int = 1,
+) -> QGridLayout:
+    """
+    Create a grid layout holding each item on its own row.
+
+    Items start at column 0 and span ``column_span`` columns, so by default the
+    grid reads as a single column. Widen the span only when the caller goes on
+    to place something else in the same grid at a given column: on its own a
+    wider span adds empty columns and moves nothing.
+
+    :param items: Widgets or layouts, one per row. None entries are skipped.
+    :param parent: Optional widget to set as the layout's parent.
+    :param margins: QMargins, or (left, top, right, bottom). None keeps Qt's own.
+    :param spacing: Optional spacing between rows.
+    :param column_span: Columns each item spans, counting from column 0.
+    :return: The created grid layout.
+    """
+    grid = QGridLayout(parent) if parent is not None else QGridLayout()
+    if margins is not None:
+        if isinstance(margins, QMargins):
+            grid.setContentsMargins(margins)
+        else:
+            grid.setContentsMargins(*margins)
+    if spacing is not None:
+        grid.setSpacing(spacing)
+    row = 0
+    for item in items or ():
+        if item is None:
+            continue
+        # Must not use Union[QWidget, QLayout] with isinstance: QWidget wins for
+        # buttons, so layouts would never be chosen correctly and widgets would
+        # get addLayout().
+        if isinstance(item, QLayout):
+            grid.addLayout(item, row, 0, 1, column_span)
+        else:
+            grid.addWidget(item, row, 0, 1, column_span)
+        row += 1
+    return grid
+
+
 def create_layout_with_items(
-    items: List[LayoutItem | None] | None = None,
+    items: List[LayoutItem | QGridLayout | None] | None = None,
     vertical: bool = False,
     start_stretch: bool = True,
     middle_stretch: bool = False,
@@ -239,7 +284,7 @@ def create_widget_with_layout(layout: QLayout) -> QWidget:
 
 
 def create_layout_with_inner_layouts(
-    inner_layouts: List[QLayout], vertical: bool = True,
+    items: List[QLayout], vertical: bool = True,
         stretch: bool = True,
         margins: QMargins = None,
         spacing: int = None
@@ -250,13 +295,11 @@ def create_layout_with_inner_layouts(
     :param spacing: int
     :param margins: QMargins
     :param stretch: bool whether to add stretch
-    :param inner_layouts: Layouts to add.
+    :param items: Layouts to add.
     :param vertical: If True, use QVBoxLayout; else QHBoxLayout.
     :return: The outer layout.
     """
-    layout = create_layout(vertical=vertical, margins=margins, spacing=spacing)
-    for inner in inner_layouts:
-        layout.addLayout(inner)
+    layout = create_layout_with_items(vertical=vertical, margins=margins, spacing=spacing, items=items)
     if stretch:
         layout.addStretch()
     return layout

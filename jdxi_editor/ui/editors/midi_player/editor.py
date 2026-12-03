@@ -91,7 +91,8 @@ from picomidi.constant import Midi
 from picomidi.message.type import MidoMessageType
 from picomidi.playback.engine import PlaybackEngine, TransportState
 from picomidi.ui.widget.transport.spec import TransportSpec
-from picoui.helpers import create_layout_with_inner_layouts, create_widget_with_layout
+from picoui.helpers import create_widget_with_layout
+from picoui.helpers.layout import create_grid_layout
 from picoui.signals.signals_blocked import blocked_signals
 from picoui.specs.widgets import (
     ButtonSpec,
@@ -347,10 +348,9 @@ class MidiFilePlayer(SynthEditor):
 
     def _build_right_panel(self):
         """Build right panel"""
-        right_panel_layout = create_layout_with_inner_layouts(
-            inner_layouts=[self.init_automation_usb_grid()],
+        right_panel_layout = create_layout_with_items(
+            items=[self.init_automation_usb_grid()],
             vertical=True,
-            stretch=False,
             margins=JDXi.UI.MidiPlayer.MARGINS,
             spacing=JDXi.UI.MidiPlayer.SPACING_GROUP
         )
@@ -683,13 +683,7 @@ class MidiFilePlayer(SynthEditor):
         """
         Create a grid layout containing Automation, USB Port, and USB File controls.
         """
-        grid = QGridLayout()
-        grid.setContentsMargins(JDXi.UI.MidiPlayer.MARGINS)
-        row = 0
-        grid.addWidget(self.automation, row, 0, 1, 5)
-        row += 1
-
-        grid.addWidget(self.usb_recorder, row, 0, 1, 5)
+        grid = create_grid_layout(margins=JDXi.UI.MidiPlayer.MARGINS, items=[self.automation, self.usb_recorder])
 
         self.automation.populate_automation_programs(PresetSource.DIGITAL)
         return grid

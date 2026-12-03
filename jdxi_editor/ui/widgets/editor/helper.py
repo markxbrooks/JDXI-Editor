@@ -21,9 +21,7 @@ from PySide6.QtWidgets import (
     QLayout,
     QPushButton,
     QScrollArea,
-    QSizePolicy,
-    QVBoxLayout,
-    QWidget,
+    QSizePolicy
 )
 
 from jdxi_editor.midi.data.digital.filter import DigitalFilterMode
@@ -33,12 +31,8 @@ from jdxi_editor.ui.image.waveform import generate_waveform_icon
 from jdxi_editor.ui.style.dimensions import Dimensions
 from picoui.helpers import (
     build_group,
-    create_form_layout,
     create_layout,
-    create_layout_with_inner_layouts,
     create_layout_with_items,
-    create_left_aligned_row,
-    create_vertical_layout,
     group_from_definition,
     group_with_layout,
 )
@@ -362,7 +356,7 @@ def create_group_with_widgets_in_hlayout(
     child_layout = create_layout_with_items(items=widgets, vertical=vertical)
     hlayout.addLayout(child_layout)
     hlayout.addStretch()  # center the widgets
-    # hlayout = create_layout_with_inner_layouts(inner_layouts=[child_layout], vertical=False)
+    # hlayout = create_layout_with_inner_layouts(items=[child_layout], vertical=False)
     group, _ = create_group_with_layout(label=label, layout=hlayout)
     return group
 
