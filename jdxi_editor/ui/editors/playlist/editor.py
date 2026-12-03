@@ -41,7 +41,6 @@ from picomidi.playback.engine import TransportState
 from jdxi_editor.midi.channel.channel import MidiChannel
 from jdxi_editor.midi.program.program import JDXiProgram
 from jdxi_editor.ui.common import JDXi, QVBoxLayout, QWidget
-from jdxi_editor.ui.editors.helpers.program import calculate_midi_values
 from jdxi_editor.ui.editors.helpers.preset import (
     CHEAT_PRESET_AFTER_PROGRAM_MS,
     load_digital_cheat_preset_on_analog,

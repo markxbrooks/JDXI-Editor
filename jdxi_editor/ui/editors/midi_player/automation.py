@@ -8,13 +8,12 @@ from PySide6.QtWidgets import QComboBox, QGridLayout, QGroupBox
 
 from jdxi_editor.core.jdxi import JDXi
 from jdxi_editor.midi.playback.state import MidiPlaybackState
+from jdxi_editor.ui.dialogs.program_change import DEFAULT_SOURCE_FOR_CHANNEL
 from jdxi_editor.ui.editors.helpers.preset import preset_to_jdxi_bank_pc
 from jdxi_editor.ui.editors.helpers.widgets import create_jdxi_button_from_spec
 from jdxi_editor.ui.editors.midi_player.helper import (
     create_widget_cell_with_button_spec,
 )
-from jdxi_editor.midi.bank import Bank
-from jdxi_editor.ui.dialogs.program_change import DEFAULT_SOURCE_FOR_CHANNEL
 from jdxi_editor.ui.midi.selection_info import MidiWireInfo
 from jdxi_editor.ui.preset.source import PresetSource
 from jdxi_editor.ui.preset.utils import convert_preset_dict_to_list
@@ -170,14 +169,8 @@ class AutomationWidget(JDXiMidiGroup):
         msb, lsb, pc = data
         display_channel = int(self.automation_channel_combo.currentData())
         channel = display_channel - 1
-        bank_msb, bank_lsb, midi_pc = preset_to_jdxi_bank_pc(
-            int(msb), int(lsb), int(pc)
-        )
-        info = MidiWireInfo(
-            channel=channel,
-            bank=Bank(msb=bank_msb, lsb=bank_lsb),
-            program=midi_pc,
-        )
+        wire = preset_to_jdxi_bank_pc(int(msb), int(lsb), int(pc))
+        info = MidiWireInfo(channel=channel, bank=wire.bank, program=wire.pc)
         self.automation_midi_info_bar.set_info(info)
 
     def insert_program_change_current_position(self) -> None:

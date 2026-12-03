@@ -59,8 +59,8 @@ from jdxi_editor.midi.io.helper import MidiIOHelper
 from jdxi_editor.midi.sysex.request.midi_requests import MidiRequests
 from jdxi_editor.ui.common import JDXi, QVBoxLayout, QWidget
 from jdxi_editor.ui.editors.helpers.program import (
-    calculate_midi_values,
     get_program_by_id,
+    program_wire_address,
 )
 from jdxi_editor.ui.editors.helpers.widgets import create_jdxi_button, create_jdxi_row
 from jdxi_editor.ui.editors.preset.configuration import (
@@ -580,15 +580,13 @@ class PresetEditor(BasicEditor):
                 "program_details", program_details, scope=self.__class__.__name__
             )
             self.update_current_synths(program_details)
-        msb, lsb, pc = calculate_midi_values(bank_letter, bank_number)
+        wire = program_wire_address(bank_letter, bank_number)
         log.message("calculated msb, lsb, pc :", scope=self.__class__.__name__)
-        log.parameter("combo box msb", msb, scope=self.__class__.__name__)
-        log.parameter("combo box lsb", lsb, scope=self.__class__.__name__)
-        log.parameter("combo box pc", pc, scope=self.__class__.__name__)
-        log_midi_info(msb, lsb, pc)
-        self.midi_helper.send_bank_select_and_program_change(
-            self.midi_channel, msb, lsb, pc
-        )
+        log.parameter("combo box msb", wire.msb, scope=self.__class__.__name__)
+        log.parameter("combo box lsb", wire.lsb, scope=self.__class__.__name__)
+        log.parameter("combo box pc", wire.pc, scope=self.__class__.__name__)
+        log_midi_info(wire.msb, wire.lsb, wire.pc)
+        self.midi_helper.send_program_address(self.midi_channel, wire)
         self.data_request()
 
     def update_current_synths(self, program_details: dict) -> None:

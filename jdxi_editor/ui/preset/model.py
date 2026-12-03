@@ -109,10 +109,8 @@ def address_from_catalog(msb: int, lsb: int, pc: int) -> PresetAddress:
     """
     from jdxi_editor.ui.editors.helpers.preset import preset_to_jdxi_bank_pc
 
-    bank_msb, bank_lsb, midi_pc = preset_to_jdxi_bank_pc(int(msb), int(lsb), int(pc))
-    return PresetAddress(
-        bank=Bank(msb=bank_msb, lsb=bank_lsb), program=midi_value(midi_pc)
-    )
+    wire = preset_to_jdxi_bank_pc(int(msb), int(lsb), int(pc))
+    return PresetAddress(bank=wire.bank, program=midi_value(wire.pc))
 
 
 def preset_from_row(row: dict, source: Optional[PresetSource] = None) -> Preset:

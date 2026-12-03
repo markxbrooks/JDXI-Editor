@@ -21,9 +21,15 @@ import logging
 from typing import Iterable, Optional
 
 from decologr import Decologr as log
+from picomidi.constant import Midi
+from picomidi.core.bitmask import BitMask
+from picomidi.utils.formatting import (
+    format_message_to_hex_string as format_midi_message_to_hex_string,
+)
 from PySide6.QtCore import Signal
 
 from jdxi_editor.globals import silence_midi_note_logging
+from jdxi_editor.midi.bank import Bank
 from jdxi_editor.midi.data.parsers.util import OUTBOUND_MESSAGE_IGNORED_KEYS
 from jdxi_editor.midi.io import program_channel
 from jdxi_editor.midi.io.controller import MidiIOController
@@ -35,13 +41,9 @@ from jdxi_editor.midi.message import (
 )
 from jdxi_editor.midi.message.channel.message import ChannelMessage
 from jdxi_editor.midi.message.roland import JDXiSysEx
+from jdxi_editor.midi.program.address import MidiProgramAddress
 from jdxi_editor.midi.sysex.parser.sysex import JDXiSysExParser
 from jdxi_editor.midi.sysex.validation import validate_midi_message
-from picomidi.constant import Midi
-from picomidi.core.bitmask import BitMask
-from picomidi.utils.formatting import (
-    format_message_to_hex_string as format_midi_message_to_hex_string,
-)
 
 
 class MidiOutHandler(MidiIOController):
@@ -234,27 +236,26 @@ class MidiOutHandler(MidiIOController):
         message_bytes_list = channel_message.to_message_list()
         self.send_raw_message(message_bytes_list)
 
-    def send_bank_select(self, msb: int, lsb: int, channel: int = 0) -> bool:
+    def send_bank_select(self, bank: Bank, channel: int = 0) -> bool:
         """
         Send address bank select message.
 
-        :param msb: int Upper byte of the bank.
-        :param lsb: int Lower byte of the bank.
+        :param bank: Bank the MSB (CC#0) and LSB (CC#32) to select.
         :param channel: int midi channel (0-15).
         :return: bool True if successful, False otherwise.
         """
         log.message(
             scope="MidiOutHandler", message="========Sending bank select=========="
         )
-        log.parameter(scope="MidiOutHandler", message="MSB", parameter=msb)
-        log.parameter(scope="MidiOutHandler", message="LSB", parameter=lsb)
+        log.parameter(scope="MidiOutHandler", message="MSB", parameter=bank.msb)
+        log.parameter(scope="MidiOutHandler", message="LSB", parameter=bank.lsb)
         log.parameter(scope="MidiOutHandler", message="channel", parameter=channel)
         try:
             # --- Bank Select MSB (CC#0)
             status = Midi.cc.STATUS | (channel & BitMask.LOW_4_BITS)
-            self.send_raw_message([status, Midi.cc.BANK.MSB, msb])
+            self.send_raw_message([status, Midi.cc.BANK.MSB, bank.msb])
             # --- Bank Select LSB (CC#32)
-            self.send_raw_message([status, Midi.cc.BANK.LSB, lsb])
+            self.send_raw_message([status, Midi.cc.BANK.LSB, bank.lsb])
             return True
         except (ValueError, TypeError, OSError, IOError) as ex:
             log.error(
@@ -501,8 +502,10 @@ class MidiOutHandler(MidiIOController):
         self, channel: int, bank_msb: int, bank_lsb: int, program: int
     ) -> bool:
         """
-        Sends Bank Select and Program Change messages with delays between messages
-        to ensure the synthesizer can process them correctly.
+        Send Bank Select and Program Change from three loose wire values.
+
+        Prefer :meth:`send_program_address`. This stays for callers that hold
+        raw bytes rather than an address, such as the MIDI debugger.
 
         :param channel: int MIDI channel (1-16).
         :param bank_msb: int Bank MSB value.
@@ -510,7 +513,24 @@ class MidiOutHandler(MidiIOController):
         :param program: int Program number.
         :return: bool True if all messages are sent successfully, False otherwise.
         """
+        return self.send_program_address(
+            channel,
+            MidiProgramAddress(bank=Bank(msb=bank_msb, lsb=bank_lsb), pc=program),
+        )
+
+    def send_program_address(self, channel: int, address: MidiProgramAddress) -> bool:
+        """
+        Send the Bank Select and Program Change for one wire address.
+
+        The messages go out with delays between them so the synthesizer can
+        process them correctly.
+
+        :param channel: int MIDI channel (1-16).
+        :param address: MidiProgramAddress the bank select and Program Change.
+        :return: bool True if all messages are sent successfully, False otherwise.
+        """
         channel = program_channel.route(channel)  # the JD-Xi's Program Ctrl Ch
+        bank_msb, bank_lsb, program = address.msb, address.lsb, address.pc
         try:
             import time
 
@@ -518,7 +538,7 @@ class MidiOutHandler(MidiIOController):
 
             log.message(
                 scope="MidiOutHandler",
-                message="========send_bank_select_and_program_change=========",
+                message="========send_program_address=========",
             )
             log.parameter(scope="MidiOutHandler", message="channel", parameter=channel)
             log.parameter(
@@ -531,14 +551,14 @@ class MidiOutHandler(MidiIOController):
             log.message(
                 f"-------#1 send_control_change controller=0, bank_msb={bank_msb}, channel: {channel} --------"
             )
-            if not self.send_control_change(0, bank_msb, channel):
+            if not self.send_control_change(Midi.cc.BANK.MSB, bank_msb, channel):
                 return False
             time.sleep(MIDI_SLEEP_TIME)  # Small delay between bank select messages
 
             log.message(
                 f"-------#2 send_control_change controller=32, bank_lsb={bank_lsb}, channel: {channel} --------"
             )
-            if not self.send_control_change(32, bank_lsb, channel):
+            if not self.send_control_change(Midi.cc.BANK.LSB, bank_lsb, channel):
                 return False
             time.sleep(MIDI_SLEEP_TIME)  # Small delay before program change
 

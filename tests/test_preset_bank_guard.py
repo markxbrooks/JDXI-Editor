@@ -25,6 +25,8 @@ from PySide6.QtWidgets import QApplication
 
 _APP = QApplication.instance() or QApplication([])
 
+from jdxi_editor.midi.bank import Bank
+from jdxi_editor.midi.program.address import MidiProgramAddress
 from jdxi_editor.ui.editors.helpers.preset import preset_to_jdxi_bank_pc
 from jdxi_editor.ui.preset.helper import JDXI_TONE_BANK_MSB, JDXiPresetHelper
 
@@ -41,7 +43,7 @@ def test_the_jdxi_own_banks_are_sent(helper, msb):
     """Digital (95), analog (94) and drums (86), as floats or strings."""
     preset_helper, midi = helper
     preset_helper.send_program_change(0, msb, 64, 1)
-    assert midi.send_bank_select_and_program_change.called
+    assert midi.send_program_address.called
 
 
 @pytest.mark.parametrize("msb", [0, 0.0, "0", 1, 127, None, "", "nonsense"])
@@ -49,7 +51,7 @@ def test_banks_the_jdxi_does_not_have_are_refused(helper, msb):
     """A GM bank, or anything unparseable, must not reach the instrument."""
     preset_helper, midi = helper
     preset_helper.send_program_change(0, msb, 0, 36)
-    assert not midi.send_bank_select_and_program_change.called
+    assert not midi.send_program_address.called
 
 
 def test_picked_bass_still_goes_out_correctly(helper):
@@ -61,7 +63,19 @@ def test_picked_bass_still_goes_out_correctly(helper):
     """
     preset_helper, midi = helper
     preset_helper.send_program_change(0, 95, 65, 31)
-    midi.send_bank_select_and_program_change.assert_called_once_with(0, 95, 65, 30)
+    midi.send_program_address.assert_called_once_with(
+        0, MidiProgramAddress(bank=Bank(msb=95, lsb=65), pc=30)
+    )
+
+
+@pytest.mark.parametrize("msb", [95, 95.0, "95"])
+def test_a_bank_written_as_text_or_a_float_goes_out_as_a_number(helper, msb):
+    """Preset rows carry these as floats and strings; only numbers go on the wire."""
+    preset_helper, midi = helper
+    preset_helper.send_program_change(0, msb, 64, 1)
+    midi.send_program_address.assert_called_once_with(
+        0, MidiProgramAddress(bank=Bank(msb=95, lsb=64), pc=0)
+    )
 
 
 def test_the_guard_matches_the_preset_data():
@@ -84,4 +98,6 @@ def test_the_guard_matches_the_preset_data():
 
 def test_the_conversion_leaves_a_gm_bank_alone():
     """preset_to_jdxi_bank_pc does not translate a GM bank, which is why the guard is needed."""
-    assert preset_to_jdxi_bank_pc(0, 0, 36) == (0, 0, 35)
+    assert preset_to_jdxi_bank_pc(0, 0, 36) == MidiProgramAddress(
+        bank=Bank(msb=0, lsb=0), pc=35
+    )

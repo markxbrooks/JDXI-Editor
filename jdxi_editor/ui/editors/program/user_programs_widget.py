@@ -26,7 +26,7 @@ from PySide6.QtWidgets import (
 from jdxi_editor.midi.io.helper import MidiIOHelper
 from jdxi_editor.midi.program.program import JDXiProgram
 from jdxi_editor.ui.common import JDXi, QVBoxLayout, QWidget
-from jdxi_editor.ui.editors.helpers.program import calculate_midi_values
+from jdxi_editor.ui.editors.helpers.program import program_wire_address
 from jdxi_editor.ui.editors.helpers.widgets import create_jdxi_button, create_jdxi_row
 from jdxi_editor.ui.style import JDXiUIDimensions, JDXiUIStyle
 from jdxi_editor.ui.widgets.delegates.play_button import PlayButtonDelegate
@@ -504,7 +504,7 @@ class UserProgramsWidget(QWidget):
 
         # Calculate MIDI values
         try:
-            msb, lsb, pc = calculate_midi_values(bank_letter, bank_number)
+            wire = program_wire_address(bank_letter, bank_number)
         except (ValueError, TypeError) as e:
             log.error(
                 f" Error calculating MIDI values for {program_id}: {e}",
@@ -515,12 +515,11 @@ class UserProgramsWidget(QWidget):
         # Send MIDI Program Change
         if self.midi_helper:
             log.message(
-                f" Sending Program Change: MSB={msb}, LSB={lsb}, PC={pc}",
+                f" Sending Program Change: "
+                f"MSB={wire.msb}, LSB={wire.lsb}, PC={wire.pc}",
                 scope="UserProgramsWidget",
             )
-            self.midi_helper.send_bank_select_and_program_change(
-                self.channel, msb, lsb, pc
-            )
+            self.midi_helper.send_program_address(self.channel, wire)
 
         # Emit signal and call callback
         self.program_loaded.emit(program)

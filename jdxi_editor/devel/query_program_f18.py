@@ -28,7 +28,7 @@ from decologr import Decologr as log
 from jdxi_editor.midi.io.helper import MidiIOHelper
 from jdxi_editor.midi.program.helper import JDXiProgramHelper
 from jdxi_editor.midi.sysex.request.midi_requests import MidiRequests
-from jdxi_editor.ui.editors.helpers.program import calculate_midi_values
+from jdxi_editor.ui.editors.helpers.program import program_wire_address
 
 
 class SysExCollector(QObject):
@@ -147,8 +147,11 @@ def main():
     # Calculate MIDI values for Bank F, Program 18
     bank = "F"
     program_number = 18
-    msb, lsb, pc = calculate_midi_values(bank, program_number)
-    log.message(f"Bank {bank}, Program {program_number}: MSB={msb}, LSB={lsb}, PC={pc}")
+    wire = program_wire_address(bank, program_number)
+    log.message(
+        f"Bank {bank}, Program {program_number}: "
+        f"MSB={wire.msb}, LSB={wire.lsb}, PC={wire.pc}"
+    )
 
     # Create program helper
     program_helper = JDXiProgramHelper(midi_helper, channel=1)

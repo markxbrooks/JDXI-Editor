@@ -128,8 +128,8 @@ def test_apply_puts_the_sounds_in_the_file_and_sends_them(tmp_path, monkeypatch)
         banks = {(m.channel, m.value) for t in song.tracks for m in t
                  if m.type == "control_change" and m.control == 0}
         assert banks == {(0, 95), (2, 94), (9, 86)}
-        sent = {c.kwargs["channel"]: (c.kwargs["bank_msb"], c.kwargs["program"])
-                for c in helper.send_bank_select_and_program_change.call_args_list}
+        sent = {c.args[0]: (c.args[1].msb, c.args[1].pc)
+                for c in helper.send_program_address.call_args_list}
         assert sent == {0: (95, 65), 2: (94, 12), 9: (86, 1)}
     finally:
         editor.transport_controller.shutdown()

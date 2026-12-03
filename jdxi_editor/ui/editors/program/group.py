@@ -23,19 +23,19 @@ if TYPE_CHECKING:
 
 from decologr import Decologr as log
 
-from jdxi_editor.ui.midi.selection_info import send_program_with_expectation
 from jdxi_editor.midi.channel.channel import MidiChannel
 from jdxi_editor.midi.data.parameter.program.common import ProgramCommonParam
 from jdxi_editor.midi.program.program import JDXiProgram
 from jdxi_editor.ui.editors.helpers.program import (
-    calculate_midi_values,
     get_program_by_id,
+    program_wire_address,
 )
 from jdxi_editor.ui.editors.preset.widget import PresetWidget
 from jdxi_editor.ui.editors.program.mixer.section import ProgramMixer
 from jdxi_editor.ui.editors.program.system_settings.section import (
     SystemSettingsWidget,
 )
+from jdxi_editor.ui.midi.selection_info import send_program_with_expectation
 from jdxi_editor.ui.widgets.combo_box.searchable_filterable import (
     SearchableFilterableComboBox,
 )
@@ -226,11 +226,11 @@ class ProgramGroup(QGroupBox):
             program_details = get_program_by_id(program_id)
             self.update_current_synths(program_details)
             self.set_current_program_name(program_details.name)
-        msb, lsb, pc = calculate_midi_values(bank_letter, bank_number)
+        wire = program_wire_address(bank_letter, bank_number)
         log.message("Calculated msb, lsb, pc :", scope=self.__class__.__name__)
-        log.parameter("[msb]", msb, scope=self.__class__.__name__)
-        log.parameter("[lsb]", lsb, scope=self.__class__.__name__)
-        log.parameter("[pc]", pc, scope=self.__class__.__name__)
+        log.parameter("[msb]", wire.msb, scope=self.__class__.__name__)
+        log.parameter("[lsb]", wire.lsb, scope=self.__class__.__name__)
+        log.parameter("[pc]", wire.pc, scope=self.__class__.__name__)
         send_program_with_expectation(
             self.parent.midi_helper,
             program_id,

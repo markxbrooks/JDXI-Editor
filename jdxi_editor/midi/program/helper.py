@@ -121,7 +121,7 @@ class JDXiProgramHelper(QObject):
         log.parameter("msb", wire.msb)
         log.parameter("lsb", wire.lsb)
         log.parameter("pc", wire.pc)
-        self.midi_helper.send_bank_select_and_program_change(self.channel, wire.msb, wire.lsb, wire.pc)
+        self.midi_helper.send_program_address(self.channel, wire)
         program_details = get_program_by_bank_and_number(bank_letter, program_number)
         log.message(str(program_details))
         self.data_request()

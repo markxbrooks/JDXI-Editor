@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING, Any, List, Optional, Union
 
 from jdxi_editor.midi.bank import Bank
 from jdxi_editor.midi.channel.channel import MidiChannel
+from jdxi_editor.midi.program.address import MidiProgramAddress
 
 if TYPE_CHECKING:
     from jdxi_editor.ui.preset.model import ProgramChangeSelection
@@ -42,6 +43,11 @@ class MidiWireInfo:
     @property
     def midi_pc(self) -> int:
         return self.program
+
+    @property
+    def address(self) -> MidiProgramAddress:
+        """The bank select and Program Change, without the channel."""
+        return MidiProgramAddress(bank=self.bank, pc=self.program)
 
     @property
     def channel_display(self) -> str:
@@ -94,20 +100,14 @@ def resolve_program_midi(
     :param bank: Bank letter A–H
     :param program_number: 1-based slot within bank (1–64)
     """
-    from jdxi_editor.ui.editors.helpers.program import calculate_midi_values
+    from jdxi_editor.ui.editors.helpers.program import program_wire_address
 
     try:
-        msb, lsb, midi_pc = calculate_midi_values(bank, program_number)
+        wire = program_wire_address(bank, program_number)
     except ValueError:
         return None
-    if msb is None or lsb is None or midi_pc is None:
-        return None
 
-    return MidiWireInfo(
-        channel=channel,
-        bank=Bank(msb=msb, lsb=lsb),
-        program=midi_pc,
-    )
+    return MidiWireInfo(channel=channel, bank=wire.bank, program=wire.pc)
 
 
 def resolve_program_midi_from_id(
@@ -210,12 +210,7 @@ def send_tone_with_expectation(
     if is_midi_selection_validation_enabled():
         log_midi_wire_info(expected)
 
-    return midi_helper.send_bank_select_and_program_change(
-        expected.channel,
-        expected.cc0,
-        expected.cc32,
-        expected.midi_pc,
-    )
+    return midi_helper.send_program_address(expected.channel, expected.address)
 
 
 def send_program_with_expectation(
@@ -245,9 +240,4 @@ def send_program_with_expectation(
     if is_midi_selection_validation_enabled():
         log_midi_wire_info(expected)
 
-    return midi_helper.send_bank_select_and_program_change(
-        expected.channel,
-        expected.cc0,
-        expected.cc32,
-        expected.midi_pc,
-    )
+    return midi_helper.send_program_address(expected.channel, expected.address)

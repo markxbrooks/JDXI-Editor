@@ -2,8 +2,12 @@
 
 import pytest
 
+from jdxi_editor.midi.bank import Bank
 from jdxi_editor.midi.program.address import BankMapping, ProgramAddress, ProgramBank
-from jdxi_editor.ui.editors.helpers.program import calculate_midi_values
+from jdxi_editor.ui.editors.helpers.program import (
+    calculate_midi_values,
+    program_wire_address,
+)
 
 # letter, catalogue slot, (msb, lsb, wire program)
 BANKS = [
@@ -24,6 +28,20 @@ def test_bank_wire_address(letter, number, expected):
     wire = address.midi_address
     assert (wire.msb, wire.lsb, wire.pc) == expected
     assert calculate_midi_values(letter, number) == expected
+
+
+@pytest.mark.parametrize("letter,number,expected", BANKS)
+def test_program_wire_address_carries_the_bank(letter, number, expected):
+    """The address-returning helper agrees with the tuple one, and keeps its bank."""
+    wire = program_wire_address(letter, number)
+    assert (wire.msb, wire.lsb, wire.pc) == expected
+    assert wire.bank == Bank(msb=expected[0], lsb=expected[1])
+    assert calculate_midi_values(letter, number) == expected
+
+
+def test_program_wire_address_rejects_an_unknown_bank():
+    with pytest.raises(ValueError):
+        program_wire_address("Z", 1)
 
 
 def test_first_program_wrapper_matches_the_address():

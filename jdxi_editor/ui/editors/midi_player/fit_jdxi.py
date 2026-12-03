@@ -29,6 +29,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from jdxi_editor.midi.program.address import MidiProgramAddress
 from jdxi_editor.ui.editors.midi_player.track.category import CATEGORY_META, TrackCategory
 
 # 1-based channel -> the part that plays it
@@ -49,11 +50,11 @@ def part_presets(channel: int) -> list[dict]:
     return convert_preset_dict_to_list(source.PROGRAM_CHANGE)
 
 
-def preset_wire(preset: dict) -> tuple[int, int, int]:
-    """(bank MSB, bank LSB, program 0-127) to send for *preset*."""
+def preset_wire(preset: dict) -> MidiProgramAddress:
+    """The bank select and 0-127 program to send for *preset*."""
     from jdxi_editor.ui.editors.helpers.preset import preset_to_jdxi_bank_pc
 
-    return preset_to_jdxi_bank_pc(int(preset["msb"]), int(preset["lsb"]), int(preset["pc"]))
+    return preset_to_jdxi_bank_pc(preset["msb"], preset["lsb"], preset["pc"])
 
 
 def part_name(channel: int) -> str:

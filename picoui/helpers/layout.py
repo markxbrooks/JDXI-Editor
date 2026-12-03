@@ -235,17 +235,22 @@ def create_widget_with_layout(layout: QLayout) -> QWidget:
 
 
 def create_layout_with_inner_layouts(
-    inner_layouts: List[QLayout], vertical: bool = True, stretch: bool = True
+    inner_layouts: List[QLayout], vertical: bool = True,
+        stretch: bool = True,
+        margins: QMargins = None,
+        spacing: int = None
 ) -> QVBoxLayout:
     """
     Create a layout that contains a list of inner layouts, plus a bottom stretch.
 
+    :param spacing: int
+    :param margins: QMargins
     :param stretch: bool whether to add stretch
     :param inner_layouts: Layouts to add.
     :param vertical: If True, use QVBoxLayout; else QHBoxLayout.
     :return: The outer layout.
     """
-    layout = create_layout(vertical=vertical)
+    layout = create_layout(vertical=vertical, margins=margins, spacing=spacing)
     for inner in inner_layouts:
         layout.addLayout(inner)
     if stretch:

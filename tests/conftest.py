@@ -162,6 +162,7 @@ _HELPER_METHODS = (
     "send_control_change",
     "send_program_change",
     "send_bank_select_and_program_change",
+    "send_program_address",
 )
 
 

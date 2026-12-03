@@ -14,8 +14,11 @@ Functions:
     - get_program_by_id(program_id: str) -> Optional[Dict[str, str]]:
         Retrieves a program by its ID from the `PROGRAM_LIST`.
 
+    - program_wire_address(bank: str, program_number: int) -> MidiProgramAddress:
+        The bank select and 0-based Program Change for a bank and program number.
+
     - calculate_midi_values(bank: str, program_number: int) -> tuple:
-        Calculates the MSB, LSB, and PC based on the given bank and program number.
+        The same three values as a tuple. Prefer program_wire_address.
 
     - calculate_index(bank: str, program_number: int) -> int:
         Calculates the program index based on the bank and program number.
@@ -37,8 +40,8 @@ Logging:
     and verifying program values within valid ranges.
 
 Usage Example:
-    >>> msb, lsb, pc = calculate_midi_values("A", 5)
-    >>> log_midi_info(msb, lsb, pc)
+    >>> wire = program_wire_address("A", 5)
+    >>> log_midi_info(wire.msb, wire.lsb, wire.pc)
 """
 
 import json
@@ -46,7 +49,11 @@ from typing import Dict, List, Optional
 
 from decologr import Decologr as log
 
-from jdxi_editor.midi.program.address import ProgramAddress, ProgramBank
+from jdxi_editor.midi.program.address import (
+    MidiProgramAddress,
+    ProgramAddress,
+    ProgramBank,
+)
 from jdxi_editor.midi.program.program import JDXiProgram
 from jdxi_editor.ui.programs.programs import JDXiUIProgramList
 
@@ -235,18 +242,32 @@ def get_program_parameter_value(parameter: str, program_id: str) -> Optional[str
     return program.get(parameter) if program else None
 
 
+def program_wire_address(bank: str, program_number: int) -> MidiProgramAddress:
+    """
+    The wire address for a program bank and slot.
+
+    :param bank: str Bank letter A–H
+    :param program_number: int Catalogue slot, 1–64
+    :return: MidiProgramAddress the bank select and the 0-based Program Change
+    """
+    return ProgramAddress(
+        bank=ProgramBank.from_label(bank),
+        program_number=program_number,
+    ).midi_address
+
+
 def calculate_midi_values(bank: str, program_number: int) -> tuple[int, int, int]:
     """
     The wire MSB, LSB, and Program Change for a program bank and slot.
+
+    Prefer :func:`program_wire_address`, which gives the same three values as
+    one object instead of a tuple to unpack.
 
     :param bank: str Bank letter A–H
     :param program_number: int Catalogue slot, 1–64
     :return: tuple[int, int, int] msb, lsb, and the 0-based program
     """
-    wire = ProgramAddress(
-        bank=ProgramBank.from_label(bank),
-        program_number=program_number,
-    ).midi_address
+    wire = program_wire_address(bank, program_number)
     return wire.msb, wire.lsb, wire.pc
 
 

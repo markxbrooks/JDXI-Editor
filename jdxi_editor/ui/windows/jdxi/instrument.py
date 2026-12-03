@@ -67,6 +67,7 @@ from PySide6.QtWidgets import (
 from jdxi_editor.core.jdxi import JDXi
 from jdxi_editor.core.synth.type import JDXiSynth
 from jdxi_editor.globals import silence_midi_note_logging
+from jdxi_editor.midi.bank import Bank
 from jdxi_editor.midi.channel.channel import MidiChannel
 from jdxi_editor.midi.data.address.address import (
     JDXiSysExAddress,
@@ -119,8 +120,8 @@ from jdxi_editor.ui.editors.digital.editor import (
     DigitalSynth2Editor,
 )
 from jdxi_editor.ui.editors.helpers.program import (
-    calculate_midi_values,
     get_program_id_by_name,
+    program_wire_address,
 )
 from jdxi_editor.ui.editors.main import MainEditor
 from jdxi_editor.ui.editors.midi_player.editor import MidiFilePlayer
@@ -1976,17 +1977,7 @@ class JDXiInstrument(JDXiWindow):
 
         # Calculate MIDI values for this program
         try:
-            result = calculate_midi_values(
-                current_bank, self._db_update_current_program
-            )
-            if result is None:
-                log.error(
-                    scope="JDXiInstrument",
-                    message=f"Failed to calculate MIDI values for {current_bank}{self._db_update_current_program:02d}",
-                )
-                self._move_to_next_program()
-                return
-            msb, lsb, pc = result
+            wire = program_wire_address(current_bank, self._db_update_current_program)
         except (ValueError, TypeError) as e:
             log.error(
                 scope="JDXiInstrument",
@@ -1997,8 +1988,8 @@ class JDXiInstrument(JDXiWindow):
 
         # Clear incoming preset data before selecting program
         self.midi_helper._incoming_preset_data.clear()
-        self.midi_helper._incoming_preset_data.msb = msb
-        self.midi_helper._incoming_preset_data.lsb = lsb
+        self.midi_helper._incoming_preset_data.msb = wire.msb
+        self.midi_helper._incoming_preset_data.lsb = wire.lsb
         # Store the program number (1-based) that we're requesting
         # For user banks: E=1-64, F=65-128, G=1-64, H=65-128 (1-based PC values)
         if current_bank == "E":
@@ -2023,12 +2014,11 @@ class JDXiInstrument(JDXiWindow):
 
         # Select the program on the synthesizer
         log.message(
-            f"🎹Selecting program {current_bank}{self._db_update_current_program:02d} (MSB={msb}, LSB={lsb}, PC={pc})",
+            f"🎹Selecting program {current_bank}{self._db_update_current_program:02d} "
+            f"(MSB={wire.msb}, LSB={wire.lsb}, PC={wire.pc})",
             scope="JDXiInstrument",
         )
-        self.midi_helper.send_bank_select_and_program_change(
-            MidiChannel.PROGRAM, msb, lsb, pc
-        )
+        self.midi_helper.send_program_address(MidiChannel.PROGRAM, wire)
 
         # Wait longer for program to load on synthesizer before requesting data
         # Set flag to wait for data
@@ -2655,7 +2645,9 @@ class JDXiInstrument(JDXiWindow):
 
             # Send MIDI messages to load preset
             if hasattr(self, "midi_helper") and self.midi_helper:
-                self.midi_helper.send_bank_select(bank_msb, bank_lsb, channel)
+                self.midi_helper.send_bank_select(
+                    Bank(msb=bank_msb, lsb=bank_lsb), channel
+                )
                 self.midi_helper.send_program_change(program, channel)
 
                 # Update digital and channel

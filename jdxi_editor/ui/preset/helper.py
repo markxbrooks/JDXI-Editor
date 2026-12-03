@@ -45,8 +45,10 @@ JDXI_TONE_BANK_MSB = frozenset({86, 94, 95})
 from jdxi_editor.core.jdxi import JDXi
 from jdxi_editor.core.synth.type import JDXiSynth
 from jdxi_editor.log.midi_info import log_midi_info
+from jdxi_editor.midi.bank import Bank
 from jdxi_editor.midi.channel.channel import MidiChannel
 from jdxi_editor.midi.io.delay import send_with_delay
+from jdxi_editor.midi.program.address import MidiProgramAddress
 from jdxi_editor.midi.sysex.request.midi_requests import MidiRequests
 from jdxi_editor.ui.editors.helpers.preset import preset_to_jdxi_bank_pc
 from jdxi_editor.ui.preset.button import JDXiPresetButtonData
@@ -186,8 +188,12 @@ class JDXiPresetHelper(QObject):
             )
             return
 
-        if not wire:
+        if wire:
+            address = MidiProgramAddress(
+                bank=Bank(msb=bank, lsb=int(float(lsb))), pc=int(float(pc))
+            )
+        else:
             # Convert to JD-Xi bank format (LSB 65 for presets 129-256)
-            msb, lsb, pc = preset_to_jdxi_bank_pc(msb, lsb, pc)
-        self.midi_helper.send_bank_select_and_program_change(channel, msb, lsb, pc)
+            address = preset_to_jdxi_bank_pc(msb, lsb, pc)
+        self.midi_helper.send_program_address(channel, address)
         # self.data_request() reducing midi flood

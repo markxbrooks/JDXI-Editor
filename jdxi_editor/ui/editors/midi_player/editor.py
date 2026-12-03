@@ -45,6 +45,7 @@ from jdxi_editor.ui.editors.helpers.widgets import create_panel
 from jdxi_editor.ui.style.editor_style import mark_editor_body
 from jdxi_editor.ui.common import JDXi, QVBoxLayout, QWidget
 from jdxi_editor.midi.bank import Bank
+from jdxi_editor.midi.program.address import MidiProgramAddress
 from jdxi_editor.ui.dialogs.trim import TrimDialog
 from jdxi_editor.ui.dialogs.program_change import (
     ProgramChangeDialog,
@@ -296,9 +297,8 @@ class MidiFilePlayer(SynthEditor):
     def _add_base_widget_to_editor(self):
         """Add base widget to editor's layout"""
         if not hasattr(self, "main_layout") or self.main_layout is None:
-            self.main_layout = QVBoxLayout(self)
+            self.main_layout = create_layout_with_items(parent=self, vertical=True, items=[self.base_widget])
             self.setLayout(self.main_layout)
-        self.main_layout.addWidget(self.base_widget)
 
     def _build_left_panel(self) -> QVBoxLayout:
         """Build left panel"""
@@ -326,9 +326,9 @@ class MidiFilePlayer(SynthEditor):
             inner_layouts=[self.init_automation_usb_grid()],
             vertical=True,
             stretch=False,
+            margins=JDXi.UI.MidiPlayer.MARGINS,
+            spacing=JDXi.UI.MidiPlayer.SPACING_GROUP
         )
-        right_panel_layout.setContentsMargins(JDXi.UI.MidiPlayer.MARGINS)
-        right_panel_layout.setSpacing(JDXi.UI.MidiPlayer.SPACING_GROUP)
         return right_panel_layout
 
     def detect_and_assign_drum_tracks(self) -> None:
@@ -448,7 +448,7 @@ class MidiFilePlayer(SynthEditor):
         changed: dict[int, mido.MidiTrack] = {}
         for channel, (number, main) in sounds.items():
             ch = channel + Midi.channel.DISPLAY_TO_BINARY
-            msb, lsb, program = preset_wire(part_presets(channel)[number - 1])
+            wire = preset_wire(part_presets(channel)[number - 1])
             for index, track in tracks.items():
                 if any(
                     getattr(msg, "channel", None) == ch
@@ -463,12 +463,10 @@ class MidiFilePlayer(SynthEditor):
                     )
             if main in tracks:
                 tracks[main] = changed[main] = gm_map.with_sound(
-                    tracks[main], ch, msb, lsb, program
+                    tracks[main], ch, wire.msb, wire.lsb, wire.pc
                 )
             if self.midi_helper is not None:
-                self.midi_helper.send_bank_select_and_program_change(
-                    channel=ch, bank_msb=msb, bank_lsb=lsb, program=program
-                )
+                self.midi_helper.send_program_address(ch, wire)
         if changed:
             viewer._update_tracks_in_place(changed)
 
@@ -689,20 +687,13 @@ class MidiFilePlayer(SynthEditor):
         if not data:
             return
         msb, lsb, pc = data
-        from jdxi_editor.midi.bank import Bank
         from jdxi_editor.ui.editors.helpers.preset import preset_to_jdxi_bank_pc
         from jdxi_editor.ui.midi.selection_info import MidiWireInfo
 
-        bank_msb, bank_lsb, midi_pc = preset_to_jdxi_bank_pc(
-            int(msb), int(lsb), int(pc)
-        )
+        wire = preset_to_jdxi_bank_pc(int(msb), int(lsb), int(pc))
 
         if self.midi_helper and hasattr(self.midi_helper, "set_selection_expectation"):
-            expected = MidiWireInfo(
-                channel=channel,
-                bank=Bank(msb=bank_msb, lsb=bank_lsb),
-                program=midi_pc,
-            )
+            expected = MidiWireInfo(channel=channel, bank=wire.bank, program=wire.pc)
             self.midi_helper.set_selection_expectation(
                 expected, "midi_automation", data
             )
@@ -714,7 +705,7 @@ class MidiFilePlayer(SynthEditor):
         track_index = self._find_track_for_channel(channel)
         target_track = self.midi_state.file.tracks[track_index]
 
-        msgs = self._bank_program_messages(channel, bank_msb, bank_lsb, midi_pc)
+        msgs = self._bank_program_messages(channel, wire.msb, wire.lsb, wire.pc)
         self._insert_messages_at_abs_tick(target_track, abs_ticks, msgs)
 
         # Refresh viewer; its file_changed updates playback and the PC markers
@@ -769,12 +760,16 @@ class MidiFilePlayer(SynthEditor):
                 for item in convert_preset_dict_to_list(source):
                     try:
                         wire = preset_to_jdxi_bank_pc(
-                            int(item["msb"]), int(item["lsb"]), int(item["pc"])
+                            item["msb"], item["lsb"], item["pc"]
                         )
                     except (KeyError, TypeError, ValueError):
                         continue
                     self._preset_names.setdefault(wire, item.get("name", ""))
-        return self._preset_names.get((msb, lsb, program))
+        try:
+            key = MidiProgramAddress(bank=Bank(msb=msb, lsb=lsb), pc=program)
+        except ValueError:
+            return None
+        return self._preset_names.get(key)
 
     def _refresh_program_change_markers(self) -> None:
         """Show every program change in the file as a draggable ruler marker."""
@@ -1174,11 +1169,12 @@ class MidiFilePlayer(SynthEditor):
                     scope=self.__class__.__name__,
                     message=f"Sending live MIDI: Ch {display_ch} -> preset {preset_num} ({spec.get('Name', '?')})",
                 )
-                self.midi_helper.send_bank_select_and_program_change(
-                    channel=channel,
-                    bank_msb=spec["MSB"],
-                    bank_lsb=spec["LSB"],
-                    program=max(0, spec["PC"] - 1),
+                self.midi_helper.send_program_address(
+                    channel,
+                    MidiProgramAddress(
+                        bank=Bank(msb=spec["MSB"], lsb=spec["LSB"]),
+                        pc=max(0, spec["PC"] - 1),
+                    ),
                 )
                 sent_count += 1
             log.parameter(
