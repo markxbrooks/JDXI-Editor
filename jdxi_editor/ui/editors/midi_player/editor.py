@@ -5,7 +5,7 @@ MIDI Player for JDXI Editor
 import time
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Any, Callable, Optional
+from typing import Any, Callable, Optional, Iterator
 
 import mido
 from decologr import Decologr as log
@@ -73,9 +73,7 @@ from jdxi_editor.ui.preset.tone.digital.list import JDXiPresetToneListDigital
 from jdxi_editor.ui.widgets.digital.title import DigitalTitle
 from jdxi_editor.ui.widgets.editor.base import EditorBaseWidget
 from jdxi_editor.ui.widgets.editor.helper import (
-    create_group_with_layout,
     create_layout_with_items,
-    create_vertical_layout,
 )
 from jdxi_editor.ui.widgets.midi.file.viewer import MidiFileViewer
 from jdxi_editor.ui.widgets.midi.utils import get_total_duration_in_seconds
@@ -310,9 +308,21 @@ class MidiFilePlayer(SynthEditor):
         self.setStyleSheet(JDXi.UI.MidiPlayer.editor_stylesheet())
 
     def _add_base_widget_to_editor(self):
-        """Add base widget to editor's layout"""
+        """
+        Add base widget to editor's layout.
+
+        No stretches: the base widget carries the scroll area, so it has to
+        take the whole editor. Padded above and below it instead collapses to
+        its size hint and the lower panels fall outside the viewport.
+        """
         if not hasattr(self, "main_layout") or self.main_layout is None:
-            self.main_layout = create_layout_with_items(parent=self, vertical=True, items=[self.base_widget])
+            self.main_layout = create_layout_with_items(
+                parent=self,
+                vertical=True,
+                items=[self.base_widget],
+                start_stretch=False,
+                end_stretch=False,
+            )
             self.setLayout(self.main_layout)
 
     def _build_left_panel(self) -> QVBoxLayout:
