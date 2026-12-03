@@ -18,12 +18,13 @@ from picoui.specs.widgets import ProgressBarSpec
 def create_layout(
     vertical: bool = True,
     parent: Optional[QWidget] = None,
-    margins: tuple[int, int, int, int] = (0, 0, 0, 0),
+    margins: QMargins | tuple[int, int, int, int] = (0, 0, 0, 0),
     spacing: int = 10,
 ) -> Union[QVBoxLayout, QHBoxLayout]:
     """
     Create a QVBoxLayout or QHBoxLayout, optionally attached to a parent.
 
+    :param spacing:
     :param margins: tuple of margins e.g. (0, 0, 0, 0)
     :param vertical: If True, create QVBoxLayout; else QHBoxLayout.
     :param parent: Optional widget to set as the layout's parent.
@@ -35,7 +36,10 @@ def create_layout(
     else:
         layout = layout_cls()
     if margins is not None:
-        layout.setContentsMargins(*margins)
+        if isinstance(margins, QMargins):
+            layout.setContentsMargins(margins)
+        else:
+            layout.setContentsMargins(QMargins(*margins))
     if spacing is not None:
         layout.setSpacing(spacing)
     return layout

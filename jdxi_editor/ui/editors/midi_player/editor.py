@@ -192,15 +192,7 @@ class MidiFilePlayer(SynthEditor):
             parent=self, midi_state=self.midi_state
         )
         self.midi_file = MidiFileViewer(midi_state=self.midi_state, parent=self)
-        track_viewer = self.midi_file.midi_track_viewer
-        track_viewer.mute_changed.connect(self._sync_transport_settings)
-        track_viewer.track_velocity_changed.connect(self._sync_transport_settings)
-        track_viewer.file_changed.connect(self._on_track_viewer_file_changed)
-        track_viewer.trim_track_requested.connect(self.midi_trim_track)
-        track_viewer.ruler.seek_requested.connect(self.transport_controller.seek_seconds)
-        track_viewer.ruler.marker_moved.connect(self._move_program_change)
-        track_viewer.ruler.marker_delete_requested.connect(self._delete_program_change)
-        track_viewer.ruler.marker_edit_requested.connect(self._edit_program_change)
+        self.init_track_viewer()
         self.transport_controller.loop_changed.connect(self._on_transport_loop_changed)
         self.transport_input = TransportInputMapper(
             on_play=self.midi_playback_start,
@@ -218,6 +210,17 @@ class MidiFilePlayer(SynthEditor):
         self.transport.set_state(self.transport_controller.state)
         self._init_shortcuts()
         self.setAcceptDrops(True)
+
+    def init_track_viewer(self):
+        track_viewer = self.midi_file.midi_track_viewer
+        track_viewer.mute_changed.connect(self._sync_transport_settings)
+        track_viewer.track_velocity_changed.connect(self._sync_transport_settings)
+        track_viewer.file_changed.connect(self._on_track_viewer_file_changed)
+        track_viewer.trim_track_requested.connect(self.midi_trim_track)
+        track_viewer.ruler.seek_requested.connect(self.transport_controller.seek_seconds)
+        track_viewer.ruler.marker_moved.connect(self._move_program_change)
+        track_viewer.ruler.marker_delete_requested.connect(self._delete_program_change)
+        track_viewer.ruler.marker_edit_requested.connect(self._edit_program_change)
 
     def ui_init(self):
         """
