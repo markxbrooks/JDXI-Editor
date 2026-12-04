@@ -37,10 +37,9 @@ Dependencies:
 
 """
 
-from typing import Any, Optional
+from typing import Any, Callable, Optional
 
 from decologr import Decologr as log
-from numba.core.types.abstract import Callable
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QComboBox,

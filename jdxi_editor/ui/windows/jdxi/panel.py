@@ -28,6 +28,7 @@ from jdxi_editor.ui.windows.jdxi.containers import (
     create_parts_container
 )
 from jdxi_editor.ui.windows.jdxi.containers.helper import add_tone_program_container
+from jdxi_editor.ui.windows.jdxi.containers.parts import create_parts_button_specs
 from jdxi_editor.ui.windows.jdxi.containers.program import build_program_button_specs
 from jdxi_editor.ui.windows.jdxi.containers.sequencer import STEP_PITCH, STEPS_INSET
 from jdxi_editor.ui.windows.jdxi.containers.tone import build_tone_button_specs
@@ -207,13 +208,18 @@ def build_faceplate(window) -> InstrumentFaceplate:
         digital_font_family=window.digital_font_family,
     )
     add_title_container(_host(form, "title_host"))
+    specs = create_parts_button_specs(
+        {
+            EditorType.DIGITAL_SYNTH_1: lambda: window.show_editor(EditorType.DIGITAL_SYNTH_1),
+            EditorType.DIGITAL_SYNTH_2: lambda: window.show_editor(EditorType.DIGITAL_SYNTH_2),
+            EditorType.DRUM_KIT: lambda: window.show_editor(EditorType.DRUM_KIT),
+            EditorType.ANALOG_SYNTH: lambda: window.show_editor(EditorType.ANALOG_SYNTH),
+            EditorType.ARPEGGIATOR: lambda: window.show_editor(EditorType.ARPEGGIATOR),
+        }
+    )
+
     window.parts_container, window.part_buttons = create_parts_container(
-        _host(form, "parts_host"),
-        on_open_d1=lambda: window.show_editor(EditorType.DIGITAL_SYNTH_1),
-        on_open_d2=lambda: window.show_editor(EditorType.DIGITAL_SYNTH_2),
-        on_open_drums=lambda: window.show_editor(EditorType.DRUM_KIT),
-        on_open_analog=lambda: window.show_editor(EditorType.ANALOG_SYNTH),
-        on_open_arp=lambda: window.show_editor(EditorType.ARPEGGIATOR),
+        _host(form, "parts_host"), specs,
         on_select_synth=window.select_synth,
     )
     window.synth_buttons = {
