@@ -33,7 +33,7 @@ from jdxi_editor.midi.channel.channel import MidiChannel
 from jdxi_editor.midi.io.helper import MidiIOHelper
 from jdxi_editor.midi.sysex.request.midi_requests import MidiRequests
 from jdxi_editor.project import __package_name__, __program__
-from jdxi_editor.ui.common import JDXi, QVBoxLayout, QWidget
+from jdxi_editor.ui.common import JDXi, QWidget
 from jdxi_editor.ui.editors.helpers.preset import get_preset_list_number_by_name
 from jdxi_editor.ui.editors.helpers.program import get_program_name_by_id
 from jdxi_editor.ui.image.instrument import draw_instrument_pixmap
@@ -46,6 +46,14 @@ from jdxi_editor.ui.widgets.rack import RackStatusBar
 from jdxi_editor.ui.windows.jdxi.containers import build_wheel_label_row, build_wheel_row
 from jdxi_editor.ui.windows.jdxi.panel import build_faceplate
 from picoui.helpers.layout import create_layout_with_items
+from picoui.skin import Skin
+
+
+def create_action(checked: bool, label: str, submenu) -> QAction:
+    action = QAction(label, submenu)
+    action.setCheckable(True)
+    action.setChecked(checked)
+    return action
 
 
 class JDXiWindow(QMainWindow):
@@ -126,7 +134,7 @@ class JDXiWindow(QMainWindow):
         self.setCentralWidget(central)
 
         self.faceplate = build_faceplate(self)
-        layout = create_layout_with_items(parent=central,
+        _layout = create_layout_with_items(parent=central,
                                           vertical=True,
                                           margins=(0, 0, 0, 0),
                                           spacing=0,
@@ -180,9 +188,8 @@ class JDXiWindow(QMainWindow):
         group.setExclusive(True)
         current = active_skin().skin_id
         for skin_id, skin in SKINS.items():
-            action = QAction(skin.label, submenu)
-            action.setCheckable(True)
-            action.setChecked(skin_id == current)
+            checked = skin_id == current
+            action = create_action(checked=checked, label=skin.label, submenu=submenu)
             action.triggered.connect(
                 lambda _checked=False, chosen=skin_id: self._apply_skin(chosen)
             )
