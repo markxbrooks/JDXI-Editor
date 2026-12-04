@@ -57,7 +57,7 @@ def create_parts_container(
     parts_container: QWidget,
     specs: dict[EditorType, ButtonSpec],
     on_select_synth,
-) -> tuple[QWidget, dict[str, QPushButton]]:
+) -> tuple[QWidget, dict[EditorType, QPushButton]]:
     """
     Fill ``parts_container`` with the Parts Select buttons.
 
