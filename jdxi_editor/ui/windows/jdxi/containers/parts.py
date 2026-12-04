@@ -14,13 +14,13 @@ from jdxi_editor.ui.style.editor_style import (
 
 
 def create_parts_container(
-    parts_container: QWidget,
-    on_open_d1,
-    on_open_d2,
-    on_open_drums,
-    on_open_analog,
-    on_open_arp,
-    on_select_synth,
+        parts_container: QWidget,
+        on_open_d1,
+        on_open_d2,
+        on_open_drums,
+        on_open_analog,
+        on_open_arp,
+        on_select_synth,
 ):
     """Fill ``parts_container`` with the Parts Select buttons"""
 
@@ -60,15 +60,15 @@ def create_parts_container(
     button_group.setExclusive(True)
 
     _parts_layout = create_layout_with_items(vertical=True,
-                                            parent=parts_container,
-                                            margins=(11, 11, 14, 11),
-                                            spacing=3,
-                                            items=[parts_label,
-                                                   digital1_row,
-                                                   digital2_row,
-                                                   drums_row,
-                                                   analog_row,
-                                                   arp_row])
+                                             parent=parts_container,
+                                             margins=(11, 11, 14, 11),
+                                             spacing=3,
+                                             items=[parts_label,
+                                                    digital1_row,
+                                                    digital2_row,
+                                                    drums_row,
+                                                    analog_row,
+                                                    arp_row])
 
     parts_container.setStyleSheet(panel_rules())
 
