@@ -1,6 +1,6 @@
 from typing import Union, Callable, Any
 
-from PySide6.QtWidgets import QLabel, QPushButton
+from PySide6.QtWidgets import QLabel, QPushButton, QLayout
 
 from jdxi_editor.core.jdxi import JDXi
 from jdxi_editor.ui.style.editor_style import (
@@ -25,12 +25,11 @@ _TOOLTIP_MAP = {
 
 
 def create_button_row(
-    text_or_spec: Union[str, ButtonSpec],
-    slot=None,
+    text_or_spec: ButtonSpec,
     vertical=False,
     spacing=10,
     heading=False,
-):
+) -> tuple[QLayout, QPushButton]:
     """Create address row with label and circular button.
 
     Accepts either (text, slot) for backward compatibility or a ButtonSpec.
