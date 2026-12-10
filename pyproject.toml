@@ -42,12 +42,20 @@ dependencies = [
     "darkdetect",
     "SQLAlchemy>=2.0",
     "decologr",
-    # 0.3.0: the first release that ships picomidi.playback.scheduler and
-    # PlaybackEngine.set_track_volume / set_track_transpose /
-    # set_track_channel_map, which jdxi_editor/midi/playback/transport.py
-    # imports and calls. 0.2.0 ships the subpackages (core, playback, sysex,
-    # ...) but not those, so the main window will not import against it.
-    "picomidi>=0.3.0",
+    # 0.4.0: 0.3.0 declared no runtime dependencies while importing mido
+    # unguarded on the "import picomidi" path, so a clean install of it was
+    # importable only because this project happens to declare mido itself.
+    # 0.4.0 also fixes Channel.all() (it returned 17 channels, the last being
+    # the illegal value 16) and ControlChange.__repr__ (it raised
+    # AttributeError). 0.3.0 was the first release shipping
+    # picomidi.playback.scheduler and PlaybackEngine.set_track_volume /
+    # set_track_transpose / set_track_channel_map, which
+    # jdxi_editor/midi/playback/transport.py imports and calls.
+    #
+    # Deliberately NOT "picomidi[qt]": that extra pulls PyPI's picoui, which
+    # lacks modules this project imports -- we vendor our own copy (see
+    # CLAUDE.md) and declare PySide6 above, so the bare package is correct here.
+    "picomidi>=0.4.0",
     "pyfluidsynth",
     # Audio monitor and FluidSynth device selection. The PortAudio binaries
     # ship inside this package and have to be present when the app is frozen.

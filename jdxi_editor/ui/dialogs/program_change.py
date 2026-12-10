@@ -9,6 +9,7 @@ Edit a program change in a MIDI file: choose the channel, the synth type
 from typing import Optional
 
 from picomidi import Channel
+from picomidi.core.channel import TOTAL_CHANNELS
 from PySide6.QtWidgets import (
     QDialog,
     QDialogButtonBox,
@@ -68,7 +69,9 @@ class ProgramChangeDialog(QDialog):
         self._bank = bank
         self._program = program
 
-        self.channel_combo = create_combo(items=list(range(Channel.TOTAL_CHANNELS)), current_index=channel)
+        self.channel_combo = create_combo(
+            items=list(range(TOTAL_CHANNELS)), current_index=channel
+        )
 
         self.type_combo = create_combo(items=list(PRESET_SOURCES))
 
@@ -113,7 +116,7 @@ class ProgramChangeDialog(QDialog):
         self.preset_combo.valueChanged.connect(self._update_info)
 
     def create_channel_items(self):
-        for ch in range(Channel.TOTAL_CHANNELS):
+        for ch in range(TOTAL_CHANNELS):
             self.channel_combo.addItem(f"Ch {ch + 1}", ch)
 
     def create_button_box(self) -> QDialogButtonBox:
