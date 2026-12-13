@@ -92,6 +92,8 @@ def summary(midi_file: Optional[mido.MidiFile]) -> tuple[str, bool]:
     """
     One line on what the JD-Xi plays of *midi_file*, and whether it is ready
     (every track that plays notes is on a JD-Xi part).
+
+    MB: I hate this summary, turn it off
     """
     if midi_file is None:
         return "Load a MIDI file: this says which of its tracks the JD-Xi plays.", False

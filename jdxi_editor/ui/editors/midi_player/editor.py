@@ -424,7 +424,7 @@ class MidiFilePlayer(SynthEditor):
             FitDialog,
             note_tracks,
             propose,
-            summary,
+            # summary,
         )
 
         tracks = note_tracks(self.midi_state.file)
@@ -432,12 +432,12 @@ class MidiFilePlayer(SynthEditor):
         proposal = propose(tracks, drums, self._classify_tracks(drums))
         # once applied (or a file already on the JD-Xi's parts) the dialog
         # starts from the parts as they are
-        as_now = self._fit_applied or summary(self.midi_state.file)[1]
+        # as_now = self._fit_applied or summary(self.midi_state.file)[1]
         dialog = FitDialog(
             tracks,
             proposal,
             parent=self,
-            start_as_now=as_now,
+            start_as_now=True,
             midi_file=self.midi_state.file,
         )
         if dialog.exec() != QDialog.DialogCode.Accepted:
@@ -450,7 +450,7 @@ class MidiFilePlayer(SynthEditor):
         self.midi_file.midi_track_viewer.flush_pending_edits()
         self._apply_part_sounds(dialog.sounds())
         self._fit_applied = True
-        self._refresh_fit_summary()
+        # self._refresh_fit_summary() # turn this off
 
     def _apply_part_sounds(self, sounds: dict[int, tuple[int, int]]) -> None:
         """
@@ -758,9 +758,7 @@ class MidiFilePlayer(SynthEditor):
         self.transport_controller.load(midi_file, keep_position=True)
         self._sync_mute_buttons_from_track_viewer()
         self._sync_transport_settings()
-        self.midi_file.position_slider.setRange(
-            0, int(self.midi_state.file_duration_seconds)
-        )
+        self.ui_position_slider_sync()
         self._refresh_program_change_markers()
 
     # --- Program change markers -------------------------------------------
@@ -1110,7 +1108,7 @@ class MidiFilePlayer(SynthEditor):
                 set(self.midi_file.midi_track_viewer.soloed_channels)
             )
         midi_file = self.midi_state.file
-        self._refresh_fit_summary()
+        # self._refresh_fit_summary() # turn this off
         if midi_file is not None:
             self.mute_channels_group.set_used_channels(
                 {
@@ -2007,6 +2005,23 @@ class MidiFilePlayer(SynthEditor):
         tempo = bpm2tempo(bpm)
         self.on_tempo_usecs_changed(tempo)
 
+    def midi_scrub_preview(self, seconds: int) -> None:
+        """
+        Show where the slider is being dragged to, without seeking there yet.
+
+        Without this the drag is blind: ``_on_transport_position_changed``
+        leaves the slider alone while it is held, but keeps the label and
+        playhead on the *playback* position, and while stopped no position
+        signals arrive at all, so nothing moved until the handle was released.
+
+        :param seconds: Position the slider is being dragged to, in seconds
+        :return: None
+        """
+        if not self.is_midi_ready():
+            return
+        self.midi_file.midi_track_viewer.set_playhead(float(seconds))
+        self.ui_position_label_set_time(float(seconds))
+
     def midi_scrub_position(self):
         """
         Seek to the slider position, keeping the current play/pause/stop state.
@@ -2082,10 +2097,28 @@ class MidiFilePlayer(SynthEditor):
         """
         with temporarily_disabled(self.midi_file.position_slider):
             self.midi_file.position_slider.setValue(0)
-        self.midi_file.position_slider.setRange(
-            0, int(self.midi_state.file_duration_seconds)
-        )
+        self.ui_position_slider_sync()
         self.ui_position_label_set_time()
+
+    def ui_position_slider_sync(self) -> None:
+        """
+        Match the position slider to the loaded file: range, and whether it can
+        be scrubbed.
+
+        The slider starts disabled, because there is nothing to scrub before a
+        file is loaded. Enabling it is this method's job, and it is the only
+        place that does so -- the range and the enabled state have to agree, and
+        they were previously set in two places with nothing enabling the slider
+        at all, so scrubbing was permanently dead.
+
+        A file of zero duration stays unscrubbable: there is no position to seek
+        to, and the slider would have an empty range.
+        """
+        duration = int(self.midi_state.file_duration_seconds)
+        self.midi_file.position_slider.setRange(0, duration)
+        self.midi_file.position_slider.setEnabled(
+            bool(self.is_midi_ready()) and duration > 0
+        )
 
     def midi_file_position_label_update_time(
         self, time_seconds: Optional[float] = None

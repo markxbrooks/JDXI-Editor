@@ -26,9 +26,9 @@ class ClassificationGroup(JDXiMidiGroup):
     """Track Classification group: Detect Drums, Classify Tracks, Apply Presets (track edits apply immediately)."""
 
     def __init__(
-        self,
-        parent: "MidiFilePlayer",
-        midi_state: MidiPlaybackState | None = None,
+            self,
+            parent: "MidiFilePlayer",
+            midi_state: MidiPlaybackState | None = None,
     ):
         super().__init__(parent=parent, midi_state=midi_state)
         self.fit_tracks_button: QPushButton | None = None
@@ -40,12 +40,6 @@ class ClassificationGroup(JDXiMidiGroup):
         """Fit to the JD-Xi: what of the file the JD-Xi plays, then one row of
         actions (propose the parts for the tracks; the parts' sounds)."""
         mp = JDXi.UI.MidiPlayer
-        self.summary_label = QLabel("Load a MIDI file: this says which of its tracks the JD-Xi plays.")
-        self.summary_label.setWordWrap(True)
-        self.summary_label.setObjectName("fitSummary")
-        self.summary_label.setToolTip((
-            "The JD-Xi plays four parts, each on its channel: Digital 1 (1), Digital 2 (2), "
-            "Analog (3), Drums (10). Notes on other channels are not heard."))
         buttons, items = [], []
         for key in ("fit_tracks", "apply_presets"):
             spec = self.specs["buttons"][key]
@@ -63,18 +57,12 @@ class ClassificationGroup(JDXiMidiGroup):
             margins=QMargins(0, 0, 0, 0),
             spacing=mp.SPACING_RELATED,
         )
-        layout = QVBoxLayout()
-        layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(mp.SPACING_RELATED)
-        layout.addWidget(self.summary_label)
-        layout.addLayout(row)
-        group, _ = create_group_with_layout(label="Fit to the JD-Xi", layout=layout)
+        layout = create_layout_with_items(vertical=True,
+                                          margins=(0, 0, 0, 0),
+                                          spacing=mp.SPACING_RELATED,
+                                          items=[row])
+        group, _ = create_group_with_layout(label="Track Assignment", layout=layout)
         return group
-
-    def set_summary(self, text: str, ready: bool) -> None:
-        """What the JD-Xi plays of the file (green when it plays all of it)."""
-        self.summary_label.setText(text)
-        self.summary_label.setStyleSheet("color: #6fcf8f;" if ready else "")
 
     def _on_apply_presets_clicked(self) -> None:
         """Log and delegate to parent.apply_channel_presets."""
@@ -95,15 +83,15 @@ class ClassificationGroup(JDXiMidiGroup):
             "fit_tracks": ButtonSpec(
                 label="Assign tracks to parts…",
                 tooltip=("Propose a JD-Xi part for every track (drums, bass, keys, strings "
-                           "recognised from the notes), to check and apply"),
+                         "recognised from the notes), to check and apply"),
                 icon=JDXi.UI.Icon.MUSIC_NOTES,
                 slot=self.parent.fit_tracks_to_jdxi,
                 checkable=False
-            ),
+            ),Ï
             "apply_presets": ButtonSpec(
-                label="Starting sounds",
-                tooltip=("Give the parts a sound to start from, also written into the file: "
-                           "Digital 1 Picked Bass, Digital 2 Piano, Analog JP8 Strings"),
+                label="Assign Part by track character",
+                tooltip=("Give the track an initial part (Digital 1, 2 Analog, or Drums) "
+                         "Digital 1 Picked Bass, Digital 2 Piano, Analog JP8 Strings"),
                 icon=JDXi.UI.Icon.MUSIC_NOTES,
                 slot=self._on_apply_presets_clicked,
                 checkable=False

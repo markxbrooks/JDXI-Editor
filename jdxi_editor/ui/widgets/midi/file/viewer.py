@@ -50,9 +50,19 @@ class MidiFileViewer(QWidget):
         return ruler_container
 
     def init_midi_file_position_slider(self):
-        """Midi File position slider"""
+        """
+        Midi File position slider.
+
+        Starts disabled because there is nothing to scrub until a file is
+        loaded; ``MidiFilePlayer.ui_position_slider_sync`` enables it then.
+
+        ``sliderMoved`` previews the drag, ``sliderReleased`` commits the seek,
+        so the position is not chased while the handle is still moving.
+        """
         self.position_slider = QSlider(Qt.Horizontal)
         self.position_slider.setEnabled(False)
+        self.position_slider.setToolTip("Drag to scrub through the file")
+        self.position_slider.sliderMoved.connect(self.parent.midi_scrub_preview)
         self.position_slider.sliderReleased.connect(self.parent.midi_scrub_position)
 
     def init_midi_file_position_label(self):
