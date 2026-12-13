@@ -87,7 +87,7 @@ class ClassificationGroup(JDXiMidiGroup):
                 icon=JDXi.UI.Icon.MUSIC_NOTES,
                 slot=self.parent.fit_tracks_to_jdxi,
                 checkable=False
-            ),Ï
+            ),
             "apply_presets": ButtonSpec(
                 label="Assign Part by track character",
                 tooltip=("Give the track an initial part (Digital 1, 2 Analog, or Drums) "
